@@ -75,5 +75,10 @@ const flood = await join(code());
 for (let i = 0; i < 100; i++) flood.send({ t: 's', x: 0, y: 0, a: 0, m: 1 });
 assert.equal(await flood.closed, 1008);
 
+const stranger = await join('PUB1');
+assert.equal(stranger.me.t, 'welcome');
+await assert.rejects(open('PUB0'));
+await assert.rejects(open('KROTKI'));
+
 console.log('OK');
 process.exit(0);
