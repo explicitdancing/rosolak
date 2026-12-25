@@ -8187,10 +8187,10 @@ const PAL=(()=>{
 })();
 /* KUMPEL:end */
 
-/* MUZYKA:start — „Rosołowy bujak”: oryginalny motyw syntezowany w locie (bez plików).
-   Trzy warstwy o tym samym tempie i akordach: spokój, polowanie, boss. Każda renderowana raz
-   przez OfflineAudioContext do zapętlonego bufora, potem odtwarzanie kosztuje prawie nic. */
-const MUZ=(()=>{
+/* MUZYKA:start — „Rosołowy bujak”. Generowane z muzyka/rdzen i muzyka/warstwy (zbuduj.py), nie edytuj tutaj. */
+(()=>{
+// Wspólny szkielet muzyki: d-moll, 112 BPM, 16 taktów, swing. Warstwy rejestrują się przez LAYER(nazwa, fn, opcje).
+const LAYERS={};const LAYER=(name,fn,opt={})=>{LAYERS[name]={fn,...opt}};
   const SR=22050,BPM=112,E=60/BPM/2,BARS=16,LEN=BARS*8*E,TAIL=1;
   const CH={Dm:[38,62,65,69],Gm:[43,62,67,70],A:[45,61,64,69],Bb:[46,62,65,70],F:[41,60,65,69],C:[36,60,64,67]};
   const PROG='Dm Dm Gm A Dm Bb A Dm F C Gm Dm Bb Gm A A'.split(' ').map(k=>CH[k]);
@@ -8216,8 +8216,221 @@ const MUZ=(()=>{
       snare:(t,v=.35)=>{noise(t,.16,v,'bandpass',1900,.8);osc('triangle',220,t,.08,env(t,.09,v*.6),150)},
       tom:(t,f,v=.6)=>osc('sine',f,t,.3,env(t,.3,v),f*.6)};
   }
-  const STEMS=[
-    k=>{ // spokój: motyw, bas, „skank” na słabe, lekka perkusja
+{
+// akwarium: tryb „gapienie się w zupę”, ZASTĘPUJE spokój. Bąbelki, miękkie tło, hak w zwolnionym tempie, zero bębnów.
+LAYER('akwarium',k=>{
+  const {env,osc,filt}=k;
+  PROG.forEach(([r,...ch],b)=>{
+    // miękka poduszka akordowa, która oddycha raz na takt
+    const lp=filt('lowpass',1100,env(at(b,0),8*E+.6,.085,1.3));
+    ch.forEach((m,j)=>osc('triangle',hz(m)*(1+(j-1)*.0025),at(b,0),8*E+.6,lp));
+    // bas: długi pryma, potem cicha kwinta
+    osc('sine',hz(r),at(b,0),4.5*E,env(at(b,0),4.5*E,.24,.05));
+    osc('sine',hz(r+7),at(b,5),2.5*E,env(at(b,5),2.5*E,.11,.05));
+    // leniwe perełki z akordu, co drugi takt w przeciwnym kierunku
+    [1,3,6].forEach((i,j)=>{
+      const m=ch[b%2?2-j:j]+12,t=at(b,i);
+      osc('sine',hz(m),t,.7,env(t,.7,.085,.012));
+      osc('sine',hz(m),t+1.5*E,.5,env(t+1.5*E,.5,.025,.012)); // echo
+    });
+    // bąbelki: krótkie ślizgi w górę, w stałym, „losowym” układzie
+    [[2,0],[4.6,1],[7.2,2]].forEach(([i,j])=>{
+      if((b*3+j)%4===0)return;
+      const t=(b*8+i+((b*5+j*3)%7)*.09)*E,f=380+((b*7+j*11)%13)*55;
+      for(let n=0;n<=(b+j)%3;n++){const u=t+n*.085;osc('sine',f*(1+n*.18),u,.09,env(u,.09,.06-n*.012,.012),f*(1+n*.18)*1.9)}
+    });
+  });
+  // hak: co druga fraza, tylko nuty na mocne części, dzwoneczkowo i cicho
+  TUNE.forEach((bar,b)=>{
+    if(b%4>1)return;
+    const a=bar.split(' ');
+    [0,3,4].forEach(i=>{
+      const n=a[i];if(!n||n==='.'||n==='-')return;
+      const t=at(b,i),f=hz(midi(n));
+      osc('triangle',f*.97,t,.9,env(t,.9,.13,.015),f,.05);
+      osc('sine',f*2,t,.35,env(t,.35,.022,.01));
+    });
+  });
+});
+
+}
+{
+// Barszczowa głębia: zastępuje warstwę spokoju. Te same akordy i swing, ciemniej, niżej i przestronniej.
+LAYER('barszcz',k=>{
+  // echo wpisane w nuty; czas modulo LEN, więc pogłos przechodzi przez szew pętli
+  const echo=(t,n,gap,fall,play)=>{for(let j=0;j<n;j++)play((t+j*gap*E)%LEN,fall**j,j)};
+
+  // bas: ten sam kołyszący wzór w każdym takcie, to on trzyma groove
+  PROG.forEach(([r,...ch],b)=>{
+    const line=[[0,r,1.7,1],[3,r,.8,.7],[4,r+12,.6,.45],[5,r+7,.9,.65]];
+    if(b%2)line.push([7,r+(b%4===3?10:7),.7,.5]);
+    line.forEach(([i,m,l,v])=>{const t=at(b,i),d=l*E;
+      k.osc('sine',hz(m)*1.06,t,d,k.env(t,d,.32*v,.012),hz(m),.05);
+      k.osc('triangle',hz(m),t,d,k.filt('lowpass',420,k.env(t,d,.2*v,.012)));
+    });
+    // ciemna poduszka: akord oktawę niżej, wolno narasta
+    const t=at(b,0),d=7.8*E,lp=k.filt('lowpass',750,k.env(t,d,.04,1.2*E));
+    ch.forEach((m,j)=>k.osc('triangle',hz(m-12)*(1+(j-1)*.0025),t,d,lp));
+    // przytłumiony „skank” z dalekim odbiciem
+    [3,7].forEach(i=>echo(at(b,i),2,1.5,.4,(t,g)=>{const f=k.filt('lowpass',900,k.env(t,.16,.035*g,.008));ch.slice(1).forEach(m=>k.osc('square',hz(m-12),t,.16,f))}));
+  });
+
+  // strzępy motywu: [takt, od ósemki, do ósemki], oktawę niżej, z echem w głąb
+  [[0,0,8],[1,0,5],[4,0,8],[6,4,8],[7,0,5],[8,0,5],[9,0,5],[11,0,6],[12,0,8],[14,0,7],[15,3,8]].forEach(([b,from,to])=>{
+    const a=TUNE[b].split(' ');
+    for(let i=from;i<to;i++){const n=a[i];if(n==='.'||n==='-')continue;
+      let l=1;while(a[i+l]==='-')l++;
+      const f=hz(midi(n)-12),d=l*E+.2;
+      echo(at(b,i),3,3,.36,(t,g,j)=>{
+        k.osc('sine',f*.95,t,d,k.env(t,d,.19*g,.008+j*.012),f,.045);
+        if(!j)k.osc('sine',f*3,t,.07,k.env(t,.07,.035));
+      });
+    }
+  });
+
+  // perkusja: miękka stopa, drewienko na „trzy”, cichy shaker
+  for(let b=0;b<BARS;b++){
+    k.kick(at(b,0),.38);k.kick(at(b,5),.22);
+    if(b%4===3)k.kick(at(b,7),.18);
+    const t=at(b,4);k.osc('triangle',430,t,.07,k.env(t,.08,.11,.002),340);k.noise(t,.05,.07,'bandpass',1500,4);
+    [1,3,6,7].forEach(i=>k.noise(at(b,i),.05,i%2?.055:.025,'highpass',5500));
+    if(b%4===3)[[6,120],[7,92]].forEach(([i,f])=>k.tom(at(b,i),f,.22));
+  }
+
+  // bąble z dna: rzadkie, zawsze w tych samych miejscach
+  [[1,6,62],[2,2,69],[5,6,65],[7,6,74],[9,6,67],[10,2,74],[13,6,70],[15,1,69]].forEach(([b,i,m])=>
+    echo(at(b,i),3,.7,.55,(t,g,j)=>{const f=hz(m+j*3);k.osc('sine',f,t,.11,k.env(t,.11,.07*g,.02),f*1.7)}));
+});
+
+}
+{
+// Boss „Stara Pokrywka”: dzwoniąca pokrywa, groźna tuba i puzony, kotły, komiczna pompa.
+// Dokładana na perkusję polowania i przyciszony spokój, więc bez stopy i werbla na siatce i bez ósemkowego basu.
+LAYER('boss',k=>{
+  const {env,osc,filt,noise,tom}=k,G=.83; // G: ogólny poziom dęciaków i blach
+
+  // dęciak: dwie piły (i opcjonalnie kwadrat oktawę niżej), filtr „bla-at” i trzymana obwiednia
+  const brass=(t,dur,m,v,open=900,sub=0)=>{
+    v*=G;const g=env(t,dur,v),p=g.gain;p.cancelScheduledValues(0);
+    p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(v,t+.035);p.linearRampToValueAtTime(v*.65,t+dur*.7);p.linearRampToValueAtTime(.0001,t+dur);
+    const lp=filt('lowpass',250,g,2.5),q=lp.frequency;
+    q.setValueAtTime(220,t);q.linearRampToValueAtTime(open,t+Math.min(.09,dur*.4));q.linearRampToValueAtTime(open*.5,t+dur);
+    const f=hz(m);
+    osc('sawtooth',f*.97,t,dur,lp,f,.05);osc('sawtooth',f*1.007,t,dur,lp);
+    if(sub)osc('square',f/2,t,dur,lp);
+  };
+
+  // pokrywka: nieharmoniczne alikwoty, wyższe gasną szybciej; lekki „zjazd” stroju jak na blasze
+  const clang=(t,v,f,dur)=>{
+    v*=G;
+    [[1,1,1],[1.48,.7,.75],[2.09,.55,.55],[2.93,.3,.35],[4.07,.14,.22]].forEach(([r,a,d])=>
+      osc('sine',f*r*1.015,t,dur*d,env(t,dur*d,v*a,.003),f*r,.08));
+    noise(t,.05,v*.8,'bandpass',2800,1.5);
+  };
+
+  // pokrywka kręci się po blacie i siada: coraz gęściej i ciszej
+  const settle=(bar,i0)=>{
+    let t=at(bar,i0),gap=E*.95,v=.1;
+    for(let j=0;j<9;j++){clang(t,v,j%2?392:349,.2);t+=gap;gap*=.8;v*=.87}
+  };
+
+  // temat bossa: hak z TUNE rozciągnięty i zrzucony o dwie oktawy, potem własny ciąg dalszy
+  const THEME=[
+    'D3 - - . D3 . F3 -','A3 - - - A#3 A3 . .','G3 - - . G3 . A#3 -','A3 - - - C#3 - - .',
+    'D3 - - . D3 . F3 -','A#3 - - - F3 - - .','E3 . E3 . G3 - F3 E3','D3 - - - . . . .',
+    'C4 - A3 - F3 - - .','G3 - E3 - C3 - - .','A#2 . D3 . G3 - - .','F3 - E3 - D3 - - .',
+    'D3 - F3 - A#3 - - -','G3 - A#3 - D4 - - -','C#4 - - - A#3 - A3 -','A3 . A#3 . A3 . . .'];
+  THEME.forEach((line,b)=>{const a=line.split(' ');a.forEach((n,i)=>{
+    if(n==='.'||n==='-')return;let l=1;while(a[i+l]==='-')l++;
+    const t=at(b,i),dur=at(b,i+l)-t-.02;
+    brass(t,dur,midi(n),.115,b>=12?1500:1100);
+  })});
+
+  PROG.forEach(([r,...ch],b)=>{
+    const next=PROG[(b+1)%BARS][0];
+    // tuba: ciężkie „BUM ... ba-bum” i półtonowe podejście do następnego akordu
+    brass(at(b,0),E*2.2,r,.2,520,1);
+    brass(at(b,3),E*.8,r,.12,450);
+    brass(at(b,4),E*1.6,b%2&&r===38?r+6:r+7,.14,480);
+    brass(at(b,7),E*.85,next+1,.13,600);
+    // puzony dopełniają akord w wielkim finale i w części „dostojnej”
+    if(b>=8)[0,1,2].forEach(j=>brass(at(b,0),E*(b>=12?5:2.5),ch[j]-12,.035,b>=12?1300:900));
+    // kotły w stroju akordu
+    tom(at(b,0),hz(r),.36);
+    if(b%2)tom(at(b,5),hz(r)*1.5,.22);
+    // klekot pokrywki między uderzeniami werbla
+    if(b%8!==7){
+      clang(at(b,3),.055,440,.22);
+      if(b%2)clang(at(b,5),.04,523,.18);
+    }
+    // wielkie „DONNNG” na początku każdej czwórki
+    if(b%4===0){clang(at(b,0),.16,b%8?220:196,1.6);noise(at(b,0),.7,.06,'bandpass',1400,.6)}
+    // odpowiedź pokrywy w pauzie tematu
+    if(b===1||b===5||b===9)clang(at(b,6),.11,294,.7);
+  });
+
+  settle(7,3);settle(15,3);
+  // werbel kotłowy: narastające tremolo przed finałem i przed powrotem pętli
+  [11,15].forEach(b=>{for(let i=0;i<8;i++)tom((b*8+4+i/2)*E,hz(PROG[b][0]),.08+i*.035)});
+});
+
+}
+{
+// Łowy: to MY gonimy małe. Skradanie na paluszkach: klocek, pstryczki, szczoteczka
+// i szarpane nutki w dziurach motywu. Lekko, wesoło, dużo ciszej niż zagrożenie.
+LAYER('low',k=>{
+  const pluck=(t,m,v,d=.16)=>{const f=hz(m),lp=k.filt('lowpass',f*3,k.env(t,d,v,.003),2);
+    k.osc('triangle',f,t,d,lp);k.osc('square',f,t,d*.5,k.filt('lowpass',f*2,k.env(t,d*.5,v*.18,.002)))};
+  const block=(t,f,v)=>k.osc('sine',f,t,.06,k.env(t,.06,v,.002),f*.82);
+  // [ósemka, który dźwięk akordu]; na przemian dwa „kroczki”, co czwarty takt wybieg w górę
+  const A=[[1,0],[3,1],[5,2],[7,1]],B=[[1,2],[2,1],[5,0],[7,2]];
+  PROG.forEach(([r,...ch],b)=>{
+    const end=b%4===3;
+    (end?[[1,0],[3,1]]:b%2?B:A).forEach(([i,n])=>pluck(at(b,i),ch[n]+12,.13));
+    if(end){[ch[0]+12,ch[1]+12,ch[2]+12,ch[0]+24].forEach((m,j)=>pluck(at(b,5)+j*E*.66,m,.085+j*.012,.13));}
+    // klocek „tik-tok”
+    block(at(b,2),980,.11);block(at(b,6),760,.11);
+    if(b%2)block(at(b,6)+E*.5,980,.06);
+    // szczoteczka i pstryk
+    for(let i=1;i<8;i+=2)k.noise(at(b,i),.07,.04,'bandpass',4200,1);
+    if(b>=8)k.noise(at(b,4),.035,.09,'bandpass',2400,5);
+    // „hyc!” co osiem taktów
+    if(b%8===7){const t=at(b,4);k.osc('sine',hz(ch[0]),t,E*1.5,k.env(t,E*1.5,.09,.02),hz(ch[0]+24),E)}
+  });
+});
+
+}
+{
+// „ranny”: jeszcze jedno ugryzienie i po tobie. Dodatek na spokój/polowanie: serce w tempie + kruche wysokie „szkiełko”.
+LAYER('ranny',k=>{
+  // serce: „lub-dub” co pół taktu (56 uderzeń/min), w ostatnim takcie pętli przyspiesza do każdej ćwierćnuty
+  const beat=(t,v)=>{
+    k.osc('sine',92,t,.2,k.env(t,.2,.30*v,.012),46,.14);
+    k.osc('triangle',150,t,.11,k.env(t,.11,.09*v,.008),80,.08); // żeby było słychać z głośniczka telefonu
+  };
+  for(let b=0;b<BARS;b++)(b===BARS-1?[0,2,4,6]:[0,4]).forEach(i=>{beat(at(b,i),1);beat(at(b,i+1),.6)});
+  // kruche nutki w co drugim takcie, pod koniec taktu; [takt, [[ósemka, nuta, długość]], głośność]
+  const note=(t,s,l,v)=>{
+    const f=hz(midi(s)),dur=l*E+.35,out=k.env(t,dur,v,.025);
+    k.osc('sine',f*.985,t,dur,out,f,.07);                         // lekko „niedostrojony” wjazd
+    k.osc('sine',f*1.004,t,dur,k.env(t,dur,v*.45,.06));           // drżenie (dudnienie)
+    const e=t+1.5*E;k.osc('sine',f,e,dur*.6,k.env(e,dur*.6,v*.22,.03)); // ciche echo
+  };
+  [[1,[[5,'F6',1],[6,'E6',2]]],                         // Dm
+   [3,[[5,'A#5',1],[6,'A5',2]]],                        // A: westchnienie o pół tonu
+   [5,[[4,'F6',2],[6,'D6',2]]],                         // Bb
+   [7,[[2,'D6',1],[3,'D6',1],[4,'F6',1],[5,'A6',3]],.7],// Dm: urwany początek motywu
+   [9,[[5,'G6',1],[6,'E6',2]]],                         // C
+   [11,[[5,'F6',1],[6,'E6',2]]],                        // Dm
+   [13,[[4,'D6',2],[6,'A#5',2]]],                       // Gm
+   [15,[[2,'C#6',2],[4,'A#5',1],[5,'A5',1],[6,'C#6',2]]]// A: prowadzi z powrotem do D
+  ].forEach(([b,ns,g=1])=>ns.forEach(([i,s,l])=>note(at(b,i),s,l,.075*g)));
+});
+
+}
+{
+// spokój: pierwotny motyw
+LAYER('spokoj',k=>{ // spokój: motyw, bas, „skank” na słabe, lekka perkusja
       TUNE.forEach((bar,b)=>{const a=bar.split(' ');a.forEach((n,i)=>{
         if(n==='.'||n==='-')return;let l=1;while(a[i+l]==='-')l++;
         const t=at(b,i),dur=l*E+.12,f=hz(midi(n));
@@ -8231,40 +8444,217 @@ const MUZ=(()=>{
         k.kick(at(b,0),.5);k.kick(at(b,4),.4);k.noise(at(b,4),.05,.22,'bandpass',2600,3);
         for(let i=0;i<8;i++)k.noise(at(b,i),.05,i%2?.07:.03,'highpass',6500);
       });
-    },
-    k=>{ // polowanie: stopa na cztery, werbel, szesnastki, pulsujący bas
-      PROG.forEach(([r],b)=>{
-        [0,2,4,6].forEach(i=>k.kick(at(b,i),.75));
-        k.snare(at(b,2));k.snare(at(b,6));
-        for(let i=0;i<16;i++)k.noise((b*8+i/2)*E,.035,i%4===2?.14:.07,'highpass',7500);
-        for(let i=0;i<8;i++){const t=at(b,i),lp=k.filt('lowpass',600,k.env(t,E*.8,i%2?.13:.2),4);k.osc('sawtooth',hz(r+(i%2?12:0)),t,E*.8,lp)}
-        if(b%4===3)[5,6,7].forEach((i,j)=>k.tom(at(b,i),180-j*35,.45));
-      });
-    },
-    k=>{ // boss: niskie dęciaki (półton i tryton), kotły, syrena
-      PROG.forEach(([r],b)=>{
-        [[0,0,1.8],[2,0,.7],[3,1,.9],[4,0,1.6],[6,6,1.8]].forEach(([i,n,l])=>{const t=at(b,i),dur=l*E,lp=k.filt('lowpass',900,k.env(t,dur,.3,.03),2);
-          k.osc('sawtooth',hz(r+n),t,dur,lp);k.osc('sawtooth',hz(r+n)*1.012,t,dur,lp);k.osc('square',hz(r+n-12),t,dur,lp)});
-        k.tom(at(b,0),90,.8);k.tom(at(b,3),90,.45);k.tom(at(b,4),75,.7);
-        if(b%2){const t=at(b,0);k.osc('triangle',hz(r+36),t,8*E,k.env(t,8*E,.07,4*E),hz(r+37))}
-      });
-    }];
-  async function render(i){
-    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-    const c=new C(1,Math.ceil((LEN+TAIL)*SR),SR);
-    STEMS[i](kit(c));
-    const src=(await c.startRendering()).getChannelData(0),n=Math.round(LEN*SR),out=new Float32Array(n);
-    out.set(src.subarray(0,n));
-    for(let j=n;j<src.length;j++)out[j-n]+=src[j]; // ogon wraca na początek, pętla bez szwu
-    let peak=0;for(const v of out)if(Math.abs(v)>peak)peak=Math.abs(v);
-    if(peak>.9){const g=.9/peak;for(let j=0;j<n;j++)out[j]*=g}
-    return out;
-  }
-  return{render,SR,LEN};
-})();
+    });
+
+}
+{
+// spokoj2: drugie podejście do spokojnego tematu (na zmianę z oryginałem co pętlę).
+// „Klarnet z kluseczek” odpowiada motywowi, drewniana łyżka (marimba) dogaduje w dziurach,
+// bas chodzi trochę inaczej, zamiast kwadratowego skanku miękkie „pianinko”.
+LAYER('spokoj2',k=>{
+  // G: głośność dobrana tak, by równać się z oryginałem po jego normalizacji w grze (rms ok. 0.088)
+  const G=.735,env=(t,d,v,a)=>k.env(t,d,v*G,a);
+  // takty 1-2 i 5-6 zaczynają się hakiem, reszta to odpowiedzi na frazy oryginału
+  const MEL=[
+    'D5 . D5 F5 A5 - . .','. . A5 G5 F5 - D5 .','. . D5 - A#4 C5 D5 .','E5 - . C#5 A4 - - .',
+    'D5 . D5 F5 A5 - . .','. . D5 F5 A#5 - A5 .','G5 - E5 . C#5 - E5 .','F5 E5 D5 - - . . .',
+    '. . A4 - C5 - F5 -','G5 - - E5 C5 - . .','. . D5 - G5 - A#4 -','A4 - D5 - F5 - . .',
+    '. F5 A#5 . D5 - F5 .','. D5 G5 . A#4 - D5 .','E5 - - . C#5 - E5 .','A5 - G5 E5 C#5 - . .'];
+  MEL.forEach((bar,b)=>{const a=bar.split(' ');a.forEach((n,i)=>{
+    if(n==='.'||n==='-')return;let l=1;while(a[i+l]==='-')l++;
+    const t=at(b,i),dur=l*E+.14,f=hz(midi(n));
+    // klarnet: przyciemniony kwadrat + podstawa, miękki atak, lekki podjazd od dołu
+    k.osc('square',f*.97,t,dur,k.filt('lowpass',Math.min(f*2.6,2200),env(t,dur,.15,.028)),f,.05);
+    k.osc('sine',f,t,dur,env(t,dur,.2,.025));
+    if(l>2)k.osc('sine',f*1.007,t,dur,env(t,dur,.09,dur*.45)); // leniwe falowanie długich nut
+  })});
+  // marimba: [takt, ósemka, nuta], tylko tam, gdzie klarnet bierze oddech
+  [[0,6,'F4'],[0,7,'A4'],[1,0,'D5'],[1,1,'A4'],[2,0,'G4'],[2,1,'A#4'],[3,7,'A4'],
+   [4,6,'F4'],[4,7,'A4'],[5,0,'D5'],[5,1,'F5'],[7,5,'A4'],[7,6,'F4'],[7,7,'D4'],
+   [8,0,'F5'],[8,1,'C5'],[9,6,'G4'],[9,7,'C5'],[10,0,'D5'],[10,1,'A#4'],[11,6,'A4'],[11,7,'D5'],
+   [12,0,'A#4'],[13,0,'D5'],[13,7,'G4'],[14,3,'A5'],[15,5,'E4'],[15,6,'A4'],[15,7,'C#5']
+  ].forEach(([b,i,n])=>{const t=at(b,i),f=hz(midi(n));
+    k.osc('sine',f,t,.32,env(t,.32,.24,.004));
+    k.osc('sine',f*3.93,t,.07,env(t,.07,.06,.002));
+  });
+  PROG.forEach(([r,...ch],b)=>{
+    // bas: ta sama puenta, więcej kwinty, na końcu czwórki podejście
+    const bas=[[0,r,1.8],[3,r+7,.9],[4,r+12,.9],[6,r+7,.8]];
+    bas.push(b%4===3?[7,r+2,.7]:[7,r,.6]);
+    bas.forEach(([i,m,l])=>{const t=at(b,i);k.osc('triangle',hz(m),t,l*E,env(t,l*E,.43,.012));k.osc('sine',hz(m),t,l*E,env(t,l*E,.3,.012))});
+    // pianinko na słabe: akord w przewrocie oktawę wyżej niż dół, krótko i miękko
+    [1,3,5,7].forEach(i=>{const t=at(b,i),out=env(t,.17,i===3||i===7?.05:.038,.008);
+      ch.forEach((m,j)=>k.osc('triangle',hz(j?m:m+12),t,.17,out))});
+    k.kick(at(b,0),.5*G);k.kick(at(b,4),.38*G);
+    if(b%2)k.kick(at(b,3),.2*G);
+    // „klepnięcie w garnek” zamiast klaśnięcia + szczoteczka
+    const w=at(b,4);k.osc('triangle',820,w,.07,env(w,.07,.13,.002),560);
+    k.noise(w,.09,.09*G,'bandpass',2200,1.2);
+    for(let i=0;i<8;i++)if(i%4)k.noise(at(b,i),i%2?.07:.045,(i%2?.065:.025)*G,'highpass',6000);
+    if(b%8===7)[6,7].forEach((i,j)=>k.tom(at(b,i),200-j*45,.28*G));
+  });
+});
+
+}
+{
+// Stingery na haku TUNE (D D F A – G), d-moll; grają nad pętlą. Czasy od 0.
+{
+  const f=m=>440*2**((m-69)/12);
+  // bulgoczące „plum” jak w rdzeniu
+  const plum=(k,t,m,dur,v)=>{k.osc('triangle',f(m)*.94,t,dur,k.env(t,dur,v),f(m),.035);k.osc('sine',f(m)*1.004,t,dur,k.env(t,dur,v*.35,.025));k.osc('sine',f(m)*4,t,.08,k.env(t,.08,v*.18))};
+  // miękka „blacha”: dwie rozstrojone piły za otwierającym się filtrem
+  const brass=(k,t,m,dur,v,open=1800,to)=>{const lp=k.filt('lowpass',open*.35,k.env(t,dur,v,.03),1.5);lp.frequency.setValueAtTime(open*.35,t);lp.frequency.linearRampToValueAtTime(open,t+Math.min(.12,dur*.4));
+    [1,1.007].forEach(d=>k.osc('sawtooth',f(m)*d,t,dur,lp,to&&f(to)*d,dur*.9))};
+  const bubble=(k,t,m,v)=>k.osc('sine',f(m),t,.09,k.env(t,.09,v,.008),f(m+12),.07);
+
+  LAYER('st_ewolucja',k=>{
+    const S=E/2;
+    [[0,74],[1,74],[2,77],[3,81]].forEach(([i,m])=>{plum(k,i*S,m,.22,.22);brass(k,i*S,m-12,.18,.07)});
+    const t=4*S;
+    plum(k,t,86,1.3,.22);[62,69,74,76].forEach(m=>brass(k,t,m,1.3,.055,2200));
+    k.osc('sine',f(38),t,1.1,k.env(t,1.1,.25,.012));k.kick(t,.45);k.noise(t,.7,.05,'highpass',6000);
+    [81,86,89,93].forEach((m,j)=>bubble(k,t+.18+j*.11,m,.07));
+  },{len:2});
+
+  LAYER('st_smierc',k=>{
+    // hak zaczyna dziarsko, po czym siada: A... F... Es... i zjazd w D
+    [[0,74,.2],[.2,74,.16]].forEach(([t,m,d])=>plum(k,t,m,d,.3));
+    [[.42,69,.42],[.86,65,.42],[1.3,63,.3]].forEach(([t,m,d])=>{brass(k,t,m,d,.2,1300,m-.6);k.osc('triangle',f(m-12),t,d,k.env(t,d,.2,.03),f(m-12.6))});
+    const t=1.6;
+    brass(k,t,62,.8,.22,1100,57);k.osc('triangle',f(50),t,.8,k.env(t,.8,.28,.05),f(45)); // dwa bliskie tony = chwiejne „łaaa”
+    k.osc('triangle',f(50)*1.04,t,.8,k.env(t,.8,.13,.05),f(45)*1.04);
+    bubble(k,2.33,50,.32);
+  },{len:2.5});
+
+  LAYER('st_boss',k=>{
+    // hak w basie, z A spuszczonym na tryton (As)
+    const S=E/2;
+    [[0,50,.16],[1,50,.16],[2,53,.22]].forEach(([i,m,d])=>{brass(k,i*S,m,d,.14,1100);brass(k,i*S,m-12,d,.1,700);k.tom(i*S,90,.3)});
+    const t=4*S;
+    brass(k,t,56,.55,.16,1300);brass(k,t,44,.55,.12,800);k.tom(t,85,.45);
+    const u=t+2*E;
+    [38,50,51].forEach((m,j)=>brass(k,u,m,.9,j==2?.07:.13,900));
+    k.kick(u,.55);k.tom(u,70,.4);k.noise(u,.6,.07,'lowpass',500,1);
+    k.osc('triangle',f(74),u,.85,k.env(u,.85,.05,.4),f(75)); // cicha „syrenka”
+  },{len:2});
+
+  LAYER('st_zwyciestwo',k=>{
+    const S=E/2;
+    [0,1,2,3].forEach(j=>k.noise(j*S/2,.07,.06+j*.025,'bandpass',1900,.8));
+    // D D F A – G A → D
+    const a=2*S;
+    [[0,74,.2],[1,74,.2],[2,77,.2],[3,81,.36],[5,79,.2],[6,81,.2]].forEach(([i,m,d])=>{plum(k,a+i*S,m,d,.2);brass(k,a+i*S,m-12,d,.07)});
+    [[0,[58,62,65],46],[3,[60,64,67],48]].forEach(([i,ch,b])=>{const t=a+i*S;ch.forEach(m=>brass(k,t,m,3*S,.045,1600));k.osc('triangle',f(b),t,3*S,k.env(t,3*S,.22,.012));k.kick(t,.4)});
+    const t=a+8*S;
+    plum(k,t,86,1.4,.22);[62,65,69,74].forEach(m=>brass(k,t,m,1.5,.055,2000));
+    k.osc('sine',f(38),t,1.4,k.env(t,1.4,.25,.012));k.kick(t,.55);k.snare(t,.18);k.noise(t,1,.05,'highpass',5500);
+    [93,89,86,81].forEach((m,j)=>bubble(k,t+.25+j*.14,m,.05));
+  },{len:3});
+
+  LAYER('st_pokolenie',k=>{
+    // bąbelki w górę, trzask skorupki, potem hak jak z pozytywki
+    [62,65,69,74,77].forEach((m,j)=>bubble(k,j*.09,m,.14+j*.022));
+    [.5,.545,.62].forEach((t,j)=>k.noise(t,.035,.4-j*.08,'bandpass',3200+j*600,2));
+    const a=.72,S=E/2;
+    [[0,86,.25],[1,86,.25],[2,89,.3],[3,93,.6]].forEach(([i,m,d])=>{const t=a+i*S;k.osc('sine',f(m),t,d,k.env(t,d,.3));k.osc('sine',f(m)*3,t,.07,k.env(t,.07,.05));k.osc('triangle',f(m-12),t,d,k.env(t,d,.15))});
+    [62,69,76].forEach(m=>k.osc('triangle',f(m),a+3*S,.8,k.env(a+3*S,.8,.1,.08)));
+  },{len:2});
+}
+
+}
+{
+// turbo: super doładowanie / żarłoczny szał, DOKŁADANE na spokój. Iskrzące arpeggia i klaskanie.
+LAYER('turbo',k=>{
+  const {osc,noise:n0}=k;
+  const G=1.7,env=(t,d,v,a)=>k.env(t,d,v*G,a),noise=(t,d,v,...f)=>n0(t,d,v*G,...f); // wspólna głośność
+  const half=(b,i)=>(at(b,i)+at(b,i+1))/2; // szesnastka w tym samym swingu
+  PROG.forEach(([r,...ch],b)=>{
+    const up=[ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12,ch[2]+12,ch[0]+24].map(m=>m+12);
+    // arpeggio szesnastkami: w górę i z powrotem, co drugi takt start wyżej
+    const path=b%2?[2,3,4,5,6,5,4,3]:[0,1,2,3,4,3,2,1];
+    for(let s=0;s<16;s++){
+      const i=s>>1,t=s%2?half(b,i):at(b,i),m=up[path[s%8]];
+      osc(s%4?'sine':'triangle',hz(m),t,.13,env(t,.13,s%4?.055:.075,.006));
+    }
+    // klaskanie na 2 i 4: trzy szybkie pacnięcia i krótki ogon
+    [2,6].forEach(i=>{const t=at(b,i);
+      noise(t,.02,.16,'bandpass',1400,1.2);noise(t+.012,.02,.13,'bandpass',1500,1.2);noise(t+.025,.11,.2,'bandpass',1300,1)});
+    // szejker na „i”, żeby niosło do przodu
+    [1,3,5,7].forEach(i=>noise(at(b,i),.04,.035,'highpass',7000));
+    // błysk „jupi!” na końcu każdej czterotaktówki
+    if(b%4===3)[0,1,2,3].forEach(j=>{const t=at(b,6)+j*E/2,f=hz(up[j+3]);osc('sine',f,t,.22,env(t,.22,.07),f*1.06)});
+    // ciepłe „hej” z prymy na początku dwutaktu
+    if(!(b%2)){const t=at(b,0),f=hz(r+36);osc('triangle',f*.75,t,.3,env(t,.3,.09,.02),f,.1)}
+  });
+});
+
+}
+{
+// Zagrożenie: większy drapieżnik na ogonie. Puls serca w stopie, przyczajone ostinato 3+3+2,
+// rzadszy od starego „polowania” (ósemki zamiast szesnastek), narastanie co 4 takty.
+LAYER('zagrozenie',k=>{
+  PROG.forEach(([r,...ch],b)=>{
+    const end=b%4===3;
+    // serce „bu-dum” na raz i trzy
+    [0,4].forEach(i=>{const t=at(b,i);k.kick(t,.45);k.kick(t+E*.55,.24)});
+    // ostinato: stłumiona piła oktawę nad basem, akcenty 3+3+2, na końcu taktu półton w górę
+    [12,12,19,12,12,19,12,13].forEach((n,i)=>{
+      const t=at(b,i),acc=i===0||i===3||i===6,d=E*(acc?.85:.5),
+        lp=k.filt('lowpass',acc?1100:650,k.env(t,d,acc?.17:.08,.006),3);
+      k.osc('sawtooth',hz(r+n),t,d,lp);
+    });
+    // werbel tylko na „cztery” (half-time napina, nie goni), w drugiej połowie pętli też na „dwa”
+    k.snare(at(b,6),.2);if(b>=8)k.snare(at(b,2),.12);
+    // szurający shaker na ósemkach
+    for(let i=0;i<8;i++)k.noise(at(b,i),.045,i%2?.075:.028,'bandpass',5200,1.2);
+    // wysoki, drżący cień kwinty akordu, narasta przez dwa takty
+    if(b%2===0){const t=at(b,0),d=15*E,f=hz(ch[2]+12),g=k.env(t,d,.035,11*E),lp=k.filt('lowpass',2200,g);
+      k.osc('triangle',f,t,d,lp);k.osc('triangle',f*1.011,t,d,lp)}
+    // krótkie „uwaga!” w środku rejestru
+    if(b%4===0){const t=at(b,0),lp=k.filt('lowpass',1300,k.env(t,E*1.6,.075,.02),1);
+      ch.forEach(m=>k.osc('sawtooth',hz(m-12),t,E*1.6,lp))}
+    // przejście na kotłach
+    if(end){[5,6,7].forEach((i,j)=>k.tom(at(b,i),150-j*28,.22+j*.07));
+      const t=at(b,4);k.noise(t,4*E,.05,'bandpass',900,2)}
+  });
+});
+
+}
+// Mikser: która warstwa kiedy gra. Te same reguły opisuje ogg/manifest.json (Godot).
+// wejścia na najbliższe uderzenie (zagrożenie) albo takt (reszta), wyjścia łagodne
+const VOL={spokoj:1,spokoj2:1,barszcz:1,akwarium:1,zagrozenie:.85,low:1.3,ranny:1,boss:1,turbo:1.2};
+const ORDER=['spokoj','zagrozenie','spokoj2','low','ranny','boss','turbo','barszcz','akwarium'];
+const STINGS=['st_ewolucja','st_smierc','st_boss','st_zwyciestwo','st_pokolenie'];
+const BASE=['spokoj','spokoj2','barszcz','akwarium'];
+function mixFor(s){ // s: {aqua,boss,threat,stalk,wounded,turbo,deep,cycle}
+  const t=Object.fromEntries(ORDER.map(n=>[n,0]));
+  if(s.aqua){t.akwarium=1;return t}
+  const base=s.deep?'barszcz':s.cycle%2?'spokoj2':'spokoj';
+  t[base]=s.boss?.45:s.wounded?.6:1;
+  if(s.boss){t.boss=1;t.zagrozenie=.7}
+  else if(s.threat)t.zagrozenie=1;
+  else if(s.stalk&&!s.wounded)t.low=1;
+  if(s.wounded)t.ranny=1;
+  if(s.turbo&&!s.boss)t.turbo=1;
+  return t;
+}
+async function render(name){
+  const L=LAYERS[name],len=L.len||LEN;
+  const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const c=new C(1,Math.ceil((len+TAIL)*SR),SR);
+  L.fn(kit(c));
+  const src=(await c.startRendering()).getChannelData(0),n=Math.round((L.len?len+TAIL:len)*SR),out=new Float32Array(n);
+  out.set(src.subarray(0,n));
+  if(!L.len)for(let j=n;j<src.length;j++)out[j-n]+=src[j]; // ogon wraca na początek, pętla bez szwu
+  let peak=0;for(const v of out)if(Math.abs(v)>peak)peak=Math.abs(v);
+  if(peak>.9){const g=.9/peak;for(let j=0;j<n;j++)out[j]*=g}
+  return out;
+}
 if(typeof document!=='undefined'&&document.getElementById('msound'))(()=>{
   let on=true;try{on=localStorage.getItem('osciek.muzyka')!=='0'}catch(e){}
-  let master=null,gains=null,busy=false,hot=0;
+  let master,low,dry,stingBus,duck,t0=0,started=false,busy=false,threat=0,stalk=0,bossWas=false,wonWas=null,ducked=0;
+  const nodes={},bufs={},target={};
+  const BEAT=2*E,BAR=8*E;
   const btn=document.createElement('button');btn.className='opt';btn.id='mmusic';
   const label=()=>{btn.textContent='Muzyka: '+(on?'tak':'nie')};label();
   document.getElementById('msound').after(btn);
@@ -8272,31 +8662,70 @@ if(typeof document!=='undefined'&&document.getElementById('msound'))(()=>{
     if(on&&muted)document.getElementById('mute').click(); // muzyka bez dźwięku nie zagra
     else{initAudio();AC&&AC.resume&&AC.resume()}
     tick()});
+  const next=step=>t0+Math.ceil((AC.currentTime-t0+.05)/step)*step;
+  function graph(){
+    master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+    duck=AC.createGain();duck.connect(master);
+    low=AC.createBiquadFilter();low.type='lowpass';low.frequency.value=16000;low.connect(duck); // melodia
+    dry=AC.createGain();dry.connect(duck);
+    stingBus=AC.createGain();stingBus.gain.value=.6;stingBus.connect(master);
+    t0=AC.currentTime+.1;
+  }
+  // warstwy renderują się po jednej w tle; każda wchodzi w fazie z resztą
   async function build(){
     busy=true;
     try{
-      const bufs=[];
-      for(let i=0;i<3;i++){const d=await MUZ.render(i),b=AC.createBuffer(1,d.length,MUZ.SR);b.getChannelData(0).set(d);bufs.push(b)}
-      master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
-      const t=AC.currentTime+.1;
-      gains=bufs.map((b,i)=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=i?0:1;s.connect(g).connect(master);s.start(t);return g});
+      if(!master)graph();
+      for(const n of [...ORDER,...STINGS]){
+        const d=await render(n),b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);bufs[n]=b;
+        if(LAYERS[n].len)continue;
+        if(!started){started=true;t0=AC.currentTime+.1}
+        const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(BASE.includes(n)?low:dry);
+        const at=Math.max(t0,AC.currentTime+.05);s.start(at,(at-t0)%b.duration);nodes[n]=g;target[n]=0;
+      }
     }catch(e){on=false;label();console.warn('muzyka:',e)}
     busy=false;
   }
-  const to=(g,v,tc)=>g.gain.setTargetAtTime(v,AC.currentTime,tc);
+  function set(n,v,when,tc){
+    if(target[n]===v)return;target[n]=v;
+    const p=nodes[n].gain;p.cancelScheduledValues(AC.currentTime);p.setTargetAtTime(v,when,tc);
+  }
+  function sting(n){
+    if(!on||muted||!AC||!bufs[n])return;
+    if(AC.currentTime<ducked-.5&&n!=='st_smierc'&&n!=='st_zwyciestwo')return; // nie nakładaj stingerów
+    const s=AC.createBufferSource();s.buffer=bufs[n];s.connect(stingBus);s.start();
+    ducked=AC.currentTime+bufs[n].duration-TAIL;
+    duck.gain.cancelScheduledValues(AC.currentTime);duck.gain.setTargetAtTime(.4,AC.currentTime,.08);duck.gain.setTargetAtTime(1,ducked,.4);
+  }
+  for(const [fn,n] of [['evolve','st_ewolucja'],['die','st_smierc'],['boss','st_boss'],['egg','st_pokolenie']]){
+    const old=FX[fn];if(old)FX[fn]=(...a)=>{sting(n);return old(...a)};
+  }
   function tick(){
     if(!AC||document.hidden)return;
-    if(!gains){if(on&&!muted&&!busy)build();return}
     const play=on&&!muted;
-    to(master,play?(running?.32:.18):0,.25);
-    if(!play||!running)return;
-    const boss=!!(EV.boss&&onScreen(EV.boss));
-    if(mobs.some(m=>(m.st==='wind'||m.st==='go'||(m.zn&&isDanger(m)))&&onScreen(m)))hot=Date.now()+4000;
-    const hunt=boss||Date.now()<hot;
-    to(gains[0],boss?.45:1,.5);to(gains[1],hunt?.85:0,hunt?.15:1.2);to(gains[2],boss?1:0,boss?.3:1);
+    if(play&&!started&&!busy)build();
+    if(!master)return;
+    const aqua=!!AQUA.on;
+    master.gain.setTargetAtTime(play?(running||aqua?.32:.18):0,AC.currentTime,.25);
+    const won=!!EV.bossDone;if(wonWas===false&&won)sting('st_zwyciestwo');wonWas=won;
+    if(!play||!started||(!running&&!aqua))return;
+    const now=Date.now(),boss=!!(EV.boss&&onScreen(EV.boss));
+    if(mobs.some(m=>(m.st==='wind'||m.st==='go'||(m.zn&&isDanger(m)))&&onScreen(m)))threat=now+4000;
+    if(mobs.some(m=>m.fl&&isFood(m)&&onScreen(m)))stalk=now+2500;
+    const s={aqua,boss,threat:now<threat,stalk:now<stalk,wounded:P.wound>0&&!P.dead,turbo:EV.turbo>0||EV.frenzy>0,deep:biome===1,
+      cycle:Math.floor((next(BAR)-t0)/LEN)};
+    const mix=mixFor(s);
+    for(const n in nodes){
+      const v=mix[n]*VOL[n],up=v>(target[n]||0),fast=up&&(n==='zagrozenie'||n==='boss'||n==='ranny'||n==='turbo');
+      set(n,v,next(fast?BEAT:BAR),fast?.12:BASE.includes(n)?.5:up?.3:1);
+    }
+    low.frequency.setTargetAtTime(s.wounded?900:16000,AC.currentTime,.3);
   }
+  window.MUZ_STAN=target;
   setInterval(tick,250);
   document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend&&AC.suspend();else if(!muted)AC.resume&&AC.resume()});
+})();
+window.MUZ={render,mixFor,LAYERS,SR,LEN};
 })();
 /* MUZYKA:end */
 /* SIEC:start — „Razem w zupie”: gracze na żywo przez serwer (WebSocket). Potwory i jedzenie każdy ma swoje. */
