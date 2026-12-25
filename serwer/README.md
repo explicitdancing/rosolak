@@ -3,6 +3,7 @@
 Cloudflare Worker + Durable Objects (SQLite, WebSocket Hibernation). Jeden pokój = jeden obiekt.
 Przekazuje tylko stan graczy; jedzenie i potwory każdy telefon liczy sam. Nic nie zapisuje.
 `/` to gra w przeglądarce (kopia `../index.html` z chwili wdrożenia), `/ws?room=KOD` to WebSocket.
+Protokół dla klientów (dowolny silnik): [PROTOCOL.md](PROTOCOL.md).
 
 ## Wdrożenie (jednorazowo, w panelu Cloudflare)
 1. Workers & Pages → Create → Import a repository → `rosolak`.
