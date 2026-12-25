@@ -1,6 +1,7 @@
 // Serwer „Razem w zupie”. Jeden pokój = jeden Durable Object, który tylko przekazuje stan graczy:
 // jedzenie i potwory liczy każdy telefon sam. Żadnych danych osobowych i żadnego wolnego tekstu.
 import { DurableObject } from 'cloudflare:workers';
+import { MAX_BODY, TOKEN, apply, emptyPot, equipment, num, type Equipment, type Pot } from './gar';
 
 interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -13,13 +14,15 @@ const CODE = /^([A-HJ-NP-Z2-9]{10}|PUB[1-9])$/;
 const MAX_PLAYERS = 8;
 const MAX_SOCKETS = 12;
 const MAX_MESSAGE = 1024;
+/** Gar paczki: tylko prywatne pokoje, tyle zapytań na minutę na jeden gar. */
+const PRIVATE = /^[A-HJ-NP-Z2-9]{10}$/;
+const POT_PER_MINUTE = 60;
 /** Liczba imion w liście po stronie gry (siec.js). */
 const NAMES = 14;
 const BURST = 40;
 const PER_SECOND = 20;
 const HIT_EVERY_MS = 900;
 const HIT_ANSWER_MS = 2000;
-const SLOTS = ['head', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'tail'];
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -28,6 +31,13 @@ export default {
       const code = url.searchParams.get('room') ?? '';
       if (!CODE.test(code)) return new Response('bad room', { status: 400 });
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(request);
+    }
+    if (url.pathname === '/gar') {
+      const code = url.searchParams.get('room') ?? '';
+      if (!PRIVATE.test(code)) return new Response('bad room', { status: 400 });
+      if (request.method !== 'POST') return new Response('post only', { status: 405 });
+      if (Number(request.headers.get('Content-Length') ?? MAX_BODY + 1) > MAX_BODY) return new Response('size', { status: 413 });
       return env.ROOM.get(env.ROOM.idFromName(code)).fetch(request);
     }
     const page = await env.ASSETS.fetch(request);
@@ -39,39 +49,25 @@ export default {
   },
 };
 
-type Equipment = Record<string, { type: string; tier: number }>;
 /** Przeżywa uśpienie obiektu razem z gniazdem. */
 interface Player { id: number; k: number; eq: Equipment }
 /** Tylko w pamięci: po uśpieniu buduje się od nowa. */
 interface Live { budget: number; at: number; x: number; y: number; m: number; hitAt: number; hitBy: Map<number, number> }
-
-const num = (v: unknown, min: number, max: number): number =>
-  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
-
-function equipment(raw: unknown): Equipment {
-  const out: Equipment = {};
-  if (!raw || typeof raw !== 'object') return out;
-  for (const slot of SLOTS) {
-    const part = (raw as Record<string, { type?: unknown; tier?: unknown } | undefined>)[slot];
-    if (part && typeof part.type === 'string' && /^[a-z]{1,12}$/.test(part.type)) {
-      out[slot] = { type: part.type, tier: Math.round(num(part.tier, 1, 3)) };
-    }
-  }
-  return out;
-}
 
 /** Hojny zasięg ciała: promień jak w grze razy długość ogona, z zapasem na opóźnienia. */
 const reach = (mass: number): number => (9 + 2.2 * Math.pow(mass, 0.42)) * 12;
 
 export class Room extends DurableObject<Env> {
   private live = new Map<WebSocket, Live>();
+  private asked = { at: 0, n: 0 };
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
-  async fetch(_request: Request): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === '/gar') return this.pot(request);
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response('full', { status: 503 });
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
@@ -92,7 +88,7 @@ export class Room extends DurableObject<Env> {
     const me = this.player(ws);
     if (!me) {
       if (msg.t !== 'join' || msg.v !== 2) return this.drop(ws, 1002, 'version');
-      return this.join(ws, equipment(msg.eq));
+      return this.join(ws, equipment(msg.eq), msg.who);
     }
     if (msg.t === 's') {
       state.x = num(msg.x, -1e7, 1e7);
@@ -144,12 +140,31 @@ export class Room extends DurableObject<Env> {
     this.send(socket, { t: msg.t, id: me.id, g: num(msg.g, 0, Math.min(state.m * 0.1, theirs.m * 0.2)) });
   }
 
-  private join(ws: WebSocket, eq: Equipment): void {
+  private async pot(request: Request): Promise<Response> {
+    const now = Date.now();
+    if (now - this.asked.at > 60_000) this.asked = { at: now, n: 0 };
+    if (++this.asked.n > POT_PER_MINUTE) return new Response('rate', { status: 429 });
+    const text = await request.text();
+    if (text.length > MAX_BODY) return new Response('size', { status: 413 });
+    let msg: unknown;
+    try { msg = JSON.parse(text); } catch { return new Response('json', { status: 400 }); }
+    if (!msg || typeof msg !== 'object') return new Response('json', { status: 400 });
+    const pot = (await this.ctx.storage.get<Pot>('pot')) ?? emptyPot();
+    const out = apply(pot, msg as Record<string, unknown>);
+    if (out.dirty) await this.ctx.storage.put('pot', pot);
+    return Response.json(out.body, { status: out.status });
+  }
+
+  /** `who`: token z garu paczki; kto go ma, dostaje zawsze to samo imię (o ile wolne). */
+  private async join(ws: WebSocket, eq: Equipment, who: unknown): Promise<void> {
+    const pot = typeof who === 'string' && TOKEN.test(who) ? await this.ctx.storage.get<Pot>('pot') : undefined;
+    const own = pot?.members.find((p) => p.t === who)?.k;
     const players = this.joined(ws).map(([, p]) => p);
     if (players.length >= MAX_PLAYERS) return this.drop(ws, 4002, 'full');
     const id = 1 + Math.max(0, ...players.map((p) => p.id));
     const free = [...Array(NAMES).keys()].filter((k) => !players.some((p) => p.k === k));
-    const me: Player = { id, k: free[Math.floor(Math.random() * free.length)] ?? 0, eq };
+    const k = own !== undefined && free.includes(own) ? own : free[Math.floor(Math.random() * free.length)] ?? 0;
+    const me: Player = { id, k, eq };
     ws.serializeAttachment(me);
     this.send(ws, { t: 'welcome', id, k: me.k, peers: players });
     this.others(ws, { t: 'join', ...me });
