@@ -1984,6 +1984,18 @@ const SK=(()=>{
   };
 })();
 
+/* ---------- imiona z odmianą (IMN): [żeńskie, dop., cel., bier., narz., miejsc., woł.] ---------- */
+const IMN=(()=>{
+  const T={"Zbyszek":[0,"Zbyszka","Zbyszkowi","Zbyszka","Zbyszkiem","Zbyszku","Zbyszku"],"Grażka":[1,"Grażki","Grażce","Grażkę","Grażką","Grażce","Grażko"],"Bogdan":[0,"Bogdana","Bogdanowi","Bogdana","Bogdanem","Bogdanie","Bogdanie"],"Halina":[1,"Haliny","Halinie","Halinę","Haliną","Halinie","Halino"],"Mietek":[0,"Mietka","Mietkowi","Mietka","Mietkiem","Mietku","Mietku"],"Jadzia":[1,"Jadzi","Jadzi","Jadzię","Jadzią","Jadzi","Jadziu"],"Zenek":[0,"Zenka","Zenkowi","Zenka","Zenkiem","Zenku","Zenku"],"Wiesia":[1,"Wiesi","Wiesi","Wiesię","Wiesią","Wiesi","Wiesiu"],"Janusz":[0,"Janusza","Januszowi","Janusza","Januszem","Januszu","Januszu"],"Krysia":[1,"Krysi","Krysi","Krysię","Krysią","Krysi","Krysiu"],"Stefan":[0,"Stefana","Stefanowi","Stefana","Stefanem","Stefanie","Stefanie"],"Danka":[1,"Danki","Dance","Dankę","Danką","Dance","Danko"],"Rysiek":[0,"Ryśka","Ryśkowi","Ryśka","Ryśkiem","Ryśku","Ryśku"],"Bożenka":[1,"Bożenki","Bożence","Bożenkę","Bożenką","Bożence","Bożenko"],"Józek":[0,"Józka","Józkowi","Józka","Józkiem","Józku","Józku"],"Franek":[0,"Franka","Frankowi","Franka","Frankiem","Franku","Franku"],"Staszek":[0,"Staszka","Staszkowi","Staszka","Staszkiem","Staszku","Staszku"],"Felek":[0,"Felka","Felkowi","Felka","Felkiem","Felku","Felku"],"Antek":[0,"Antka","Antkowi","Antka","Antkiem","Antku","Antku"],"Wacek":[0,"Wacka","Wackowi","Wacka","Wackiem","Wacku","Wacku"],"Heniek":[0,"Heńka","Heńkowi","Heńka","Heńkiem","Heńku","Heńku"],"Władek":[0,"Władka","Władkowi","Władka","Władkiem","Władku","Władku"],"Zdzisiek":[0,"Zdziśka","Zdziśkowi","Zdziśka","Zdziśkiem","Zdziśku","Zdziśku"],"Kazik":[0,"Kazika","Kazikowi","Kazika","Kazikiem","Kaziku","Kaziku"],"Zygmuś":[0,"Zygmusia","Zygmusiowi","Zygmusia","Zygmusiem","Zygmusiu","Zygmusiu"],"Bronek":[0,"Bronka","Bronkowi","Bronka","Bronkiem","Bronku","Bronku"],"Tadek":[0,"Tadka","Tadkowi","Tadka","Tadkiem","Tadku","Tadku"],"Romek":[0,"Romka","Romkowi","Romka","Romkiem","Romku","Romku"],"Leszek":[0,"Leszka","Leszkowi","Leszka","Leszkiem","Leszku","Leszku"],"Witek":[0,"Witka","Witkowi","Witka","Witkiem","Witku","Witku"],"Czesiek":[0,"Cześka","Cześkowi","Cześka","Cześkiem","Cześku","Cześku"],"Maniek":[0,"Mańka","Mańkowi","Mańka","Mańkiem","Mańku","Mańku"],"Gienek":[0,"Gienka","Gienkowi","Gienka","Gienkiem","Gienku","Gienku"],"Ignac":[0,"Ignaca","Ignacowi","Ignaca","Ignacem","Ignacu","Ignacu"],"Poldek":[0,"Poldka","Poldkowi","Poldka","Poldkiem","Poldku","Poldku"],"Edek":[0,"Edka","Edkowi","Edka","Edkiem","Edku","Edku"],"Jędrek":[0,"Jędrka","Jędrkowi","Jędrka","Jędrkiem","Jędrku","Jędrku"],"Wojtuś":[0,"Wojtusia","Wojtusiowi","Wojtusia","Wojtusiem","Wojtusiu","Wojtusiu"],"Zbych":[0,"Zbycha","Zbychowi","Zbycha","Zbychem","Zbychu","Zbychu"],"Grześ":[0,"Grzesia","Grzesiowi","Grzesia","Grzesiem","Grzesiu","Grzesiu"],"Jaśko":[0,"Jaśka","Jaśkowi","Jaśka","Jaśkiem","Jaśku","Jaśku"],"Florek":[0,"Florka","Florkowi","Florka","Florkiem","Florku","Florku"],"Benek":[0,"Benka","Benkowi","Benka","Benkiem","Benku","Benku"],"Gucio":[0,"Gucia","Guciowi","Gucia","Guciem","Guciu","Guciu"],"Zosia":[1,"Zosi","Zosi","Zosię","Zosią","Zosi","Zosiu"],"Kasia":[1,"Kasi","Kasi","Kasię","Kasią","Kasi","Kasiu"],"Basia":[1,"Basi","Basi","Basię","Basią","Basi","Basiu"],"Hela":[1,"Heli","Heli","Helę","Helą","Heli","Helu"],"Jagna":[1,"Jagny","Jagnie","Jagnę","Jagną","Jagnie","Jagno"],"Maryśka":[1,"Maryśki","Maryśce","Maryśkę","Maryśką","Maryśce","Maryśko"],"Frania":[1,"Frani","Frani","Franię","Franią","Frani","Franiu"],"Józia":[1,"Józi","Józi","Józię","Józią","Józi","Józiu"],"Gienia":[1,"Gieni","Gieni","Gienię","Gienią","Gieni","Gieniu"],"Stasia":[1,"Stasi","Stasi","Stasię","Stasią","Stasi","Stasiu"],"Bronka":[1,"Bronki","Bronce","Bronkę","Bronką","Bronce","Bronko"],"Władzia":[1,"Władzi","Władzi","Władzię","Władzią","Władzi","Władziu"],"Tereska":[1,"Tereski","Teresce","Tereskę","Tereską","Teresce","Teresko"],"Hanka":[1,"Hanki","Hance","Hankę","Hanką","Hance","Hanko"],"Stefcia":[1,"Stefci","Stefci","Stefcię","Stefcią","Stefci","Stefciu"],"Marycha":[1,"Marychy","Marysze","Marychę","Marychą","Marysze","Marycho"],"Pelagia":[1,"Pelagii","Pelagii","Pelagię","Pelagią","Pelagii","Pelagio"],"Ziuta":[1,"Ziuty","Ziucie","Ziutę","Ziutą","Ziucie","Ziuto"],"Tosia":[1,"Tosi","Tosi","Tosię","Tosią","Tosi","Tosiu"],"Janka":[1,"Janki","Jance","Jankę","Janką","Jance","Janko"],"Irka":[1,"Irki","Irce","Irkę","Irką","Irce","Irko"],"Genowefa":[1,"Genowefy","Genowefie","Genowefę","Genowefą","Genowefie","Genowefo"],"Kunia":[1,"Kuni","Kuni","Kunię","Kunią","Kuni","Kuniu"],"Zocha":[1,"Zochy","Zosze","Zochę","Zochą","Zosze","Zocho"],"Schabik":[0,"Schabika","Schabikowi","Schabika","Schabikiem","Schabiku","Schabiku"],"Żurek":[0,"Żurka","Żurkowi","Żurka","Żurkiem","Żurku","Żurku"],"Bulion":[0,"Buliona","Bulionowi","Buliona","Bulionem","Bulionie","Bulionie"],"Kotlet":[0,"Kotleta","Kotletowi","Kotleta","Kotletem","Kotlecie","Kotlecie"],"Bigos":[0,"Bigosa","Bigosowi","Bigosa","Bigosem","Bigosie","Bigosie"],"Smalec":[0,"Smalca","Smalcowi","Smalca","Smalcem","Smalcu","Smalcu"],"Ogór":[0,"Ogóra","Ogórowi","Ogóra","Ogórem","Ogórze","Ogórze"],"Chrzan":[0,"Chrzana","Chrzanowi","Chrzana","Chrzanem","Chrzanie","Chrzanie"],"Kminek":[0,"Kminka","Kminkowi","Kminka","Kminkiem","Kminku","Kminku"],"Salceson":[0,"Salcesona","Salcesonowi","Salcesona","Salcesonem","Salcesonie","Salcesonie"],"Tłuczek":[0,"Tłuczka","Tłuczkowi","Tłuczka","Tłuczkiem","Tłuczku","Tłuczku"],"Durszlak":[0,"Durszlaka","Durszlakowi","Durszlaka","Durszlakiem","Durszlaku","Durszlaku"],"Czosnek":[0,"Czosnka","Czosnkowi","Czosnka","Czosnkiem","Czosnku","Czosnku"],"Pulpet":[0,"Pulpeta","Pulpetowi","Pulpeta","Pulpetem","Pulpecie","Pulpecie"],"Flaczek":[0,"Flaczka","Flaczkowi","Flaczka","Flaczkiem","Flaczku","Flaczku"],"Kapuśniak":[0,"Kapuśniaka","Kapuśniakowi","Kapuśniaka","Kapuśniakiem","Kapuśniaku","Kapuśniaku"],"Zraz":[0,"Zraza","Zrazowi","Zraza","Zrazem","Zrazie","Zrazie"],"Imbir":[0,"Imbira","Imbirowi","Imbira","Imbirem","Imbirze","Imbirze"],"Boczek":[0,"Boczka","Boczkowi","Boczka","Boczkiem","Boczku","Boczku"],"Kapar":[0,"Kapara","Kaparowi","Kapara","Kaparem","Kaparze","Kaparze"],"Barszcz":[0,"Barszcza","Barszczowi","Barszcza","Barszczem","Barszczu","Barszczu"],"Koperek":[0,"Koperka","Koperkowi","Koperka","Koperkiem","Koperku","Koperku"],"Schabowy":[0,"Schabowego","Schabowemu","Schabowego","Schabowym","Schabowym","Schabowy"],"Tasak":[0,"Tasaka","Tasakowi","Tasaka","Tasakiem","Tasaku","Tasaku"],"Kociołek":[0,"Kociołka","Kociołkowi","Kociołka","Kociołkiem","Kociołku","Kociołku"],"Przecier":[0,"Przeciera","Przecierowi","Przeciera","Przecierem","Przecierze","Przecierze"],"Fasolka":[1,"Fasolki","Fasolce","Fasolkę","Fasolką","Fasolce","Fasolko"],"Cebula":[1,"Cebuli","Cebuli","Cebulę","Cebulą","Cebuli","Cebulo"],"Śmietana":[1,"Śmietany","Śmietanie","Śmietanę","Śmietaną","Śmietanie","Śmietano"],"Grochówka":[1,"Grochówki","Grochówce","Grochówkę","Grochówką","Grochówce","Grochówko"],"Zalewajka":[1,"Zalewajki","Zalewajce","Zalewajkę","Zalewajką","Zalewajce","Zalewajko"],"Botwinka":[1,"Botwinki","Botwince","Botwinkę","Botwinką","Botwince","Botwinko"],"Papryka":[1,"Papryki","Papryce","Paprykę","Papryką","Papryce","Papryko"],"Mizeria":[1,"Mizerii","Mizerii","Mizerię","Mizerią","Mizerii","Mizerio"],"Golonka":[1,"Golonki","Golonce","Golonkę","Golonką","Golonce","Golonko"],"Kiszka":[1,"Kiszki","Kiszce","Kiszkę","Kiszką","Kiszce","Kiszko"],"Rzodkiewka":[1,"Rzodkiewki","Rzodkiewce","Rzodkiewkę","Rzodkiewką","Rzodkiewce","Rzodkiewko"],"Zasmażka":[1,"Zasmażki","Zasmażce","Zasmażkę","Zasmażką","Zasmażce","Zasmażko"],"Kasza":[1,"Kaszy","Kaszy","Kaszę","Kaszą","Kaszy","Kaszo"],"Trzepaczka":[1,"Trzepaczki","Trzepaczce","Trzepaczkę","Trzepaczką","Trzepaczce","Trzepaczko"],"Tarka":[1,"Tarki","Tarce","Tarkę","Tarką","Tarce","Tarko"],"Pyza":[1,"Pyzy","Pyzie","Pyzę","Pyzą","Pyzie","Pyzo"],"Galareta":[1,"Galarety","Galarecie","Galaretę","Galaretą","Galarecie","Galareto"],"Marynata":[1,"Marynaty","Marynacie","Marynatę","Marynatą","Marynacie","Marynato"],"Szumowina":[1,"Szumowiny","Szumowinie","Szumowinę","Szumowiną","Szumowinie","Szumowino"],"Dokładka":[1,"Dokładki","Dokładce","Dokładkę","Dokładką","Dokładce","Dokładko"],"Morgrot":[0,"Morgrota","Morgrotowi","Morgrota","Morgrotem","Morgrocie","Morgrocie"],"Niksar":[0,"Niksara","Niksarowi","Niksara","Niksarem","Niksarze","Niksarze"],"Bezdnik":[0,"Bezdnika","Bezdnikowi","Bezdnika","Bezdnikiem","Bezdniku","Bezdniku"],"Głębiń":[0,"Głębinia","Głębiniowi","Głębinia","Głębiniem","Głębiniu","Głębiniu"],"Mroczysław":[0,"Mroczysława","Mroczysławowi","Mroczysława","Mroczysławem","Mroczysławie","Mroczysławie"],"Wieszczun":[0,"Wieszczuna","Wieszczunowi","Wieszczuna","Wieszczunem","Wieszczunie","Wieszczunie"],"Pradrzemek":[0,"Pradrzemka","Pradrzemkowi","Pradrzemka","Pradrzemkiem","Pradrzemku","Pradrzemku"],"Zmorek":[0,"Zmorka","Zmorkowi","Zmorka","Zmorkiem","Zmorku","Zmorku"],"Mackor":[0,"Mackora","Mackorowi","Mackora","Mackorem","Mackorze","Mackorze"],"Próżnomir":[0,"Próżnomira","Próżnomirowi","Próżnomira","Próżnomirem","Próżnomirze","Próżnomirze"],"Ktulik":[0,"Ktulika","Ktulikowi","Ktulika","Ktulikiem","Ktuliku","Ktuliku"],"Gusław":[0,"Gusława","Gusławowi","Gusława","Gusławem","Gusławie","Gusławie"],"Nocobrzask":[0,"Nocobrzaska","Nocobrzaskowi","Nocobrzaska","Nocobrzaskiem","Nocobrzasku","Nocobrzasku"],"Runobrod":[0,"Runobroda","Runobrodowi","Runobroda","Runobrodem","Runobrodzie","Runobrodzie"],"Błędnik":[0,"Błędnika","Błędnikowi","Błędnika","Błędnikiem","Błędniku","Błędniku"],"Topielec":[0,"Topielca","Topielcowi","Topielca","Topielcem","Topielcu","Topielcze"],"Wyrocznik":[0,"Wyrocznika","Wyrocznikowi","Wyrocznika","Wyrocznikiem","Wyroczniku","Wyroczniku"],"Orbulus":[0,"Orbulusa","Orbulusowi","Orbulusa","Orbulusem","Orbulusie","Orbulusie"],"Eonik":[0,"Eonika","Eonikowi","Eonika","Eonikiem","Eoniku","Eoniku"],"Mgławiec":[0,"Mgławca","Mgławcowi","Mgławca","Mgławcem","Mgławcu","Mgławcze"],"Grimuar":[0,"Grimuara","Grimuarowi","Grimuara","Grimuarem","Grimuarze","Grimuarze"],"Pełzacz":[0,"Pełzacza","Pełzaczowi","Pełzacza","Pełzaczem","Pełzaczu","Pełzaczu"],"Szeptun":[0,"Szeptuna","Szeptunowi","Szeptuna","Szeptunem","Szeptunie","Szeptunie"],"Chaosław":[0,"Chaosława","Chaosławowi","Chaosława","Chaosławem","Chaosławie","Chaosławie"],"Mgławina":[1,"Mgławiny","Mgławinie","Mgławinę","Mgławiną","Mgławinie","Mgławino"],"Wiedźmira":[1,"Wiedźmiry","Wiedźmirze","Wiedźmirę","Wiedźmirą","Wiedźmirze","Wiedźmiro"],"Morana":[1,"Morany","Moranie","Moranę","Moraną","Moranie","Morano"],"Południca":[1,"Południcy","Południcy","Południcę","Południcą","Południcy","Południco"],"Topielica":[1,"Topielicy","Topielicy","Topielicę","Topielicą","Topielicy","Topielico"],"Niksa":[1,"Niksy","Niksie","Niksę","Niksą","Niksie","Nikso"],"Runa":[1,"Runy","Runie","Runę","Runą","Runie","Runo"],"Astralia":[1,"Astralii","Astralii","Astralię","Astralią","Astralii","Astralio"],"Lewiatanka":[1,"Lewiatanki","Lewiatance","Lewiatankę","Lewiatanką","Lewiatance","Lewiatanko"],"Gwiazdula":[1,"Gwiazduli","Gwiazduli","Gwiazdulę","Gwiazdulą","Gwiazduli","Gwiazdulo"],"Mara":[1,"Mary","Marze","Marę","Marą","Marze","Maro"],"Umbra":[1,"Umbry","Umbrze","Umbrę","Umbrą","Umbrze","Umbro"],"Plazmira":[1,"Plazmiry","Plazmirze","Plazmirę","Plazmirą","Plazmirze","Plazmiro"],"Mackolina":[1,"Mackoliny","Mackolinie","Mackolinę","Mackoliną","Mackolinie","Mackolino"],"Prządka":[1,"Prządki","Prządce","Prządkę","Prządką","Prządce","Prządko"],"Szeptucha":[1,"Szeptuchy","Szeptusze","Szeptuchę","Szeptuchą","Szeptusze","Szeptucho"],"Zgroza":[1,"Zgrozy","Zgrozie","Zgrozę","Zgrozą","Zgrozie","Zgrozo"],"Nocnica":[1,"Nocnicy","Nocnicy","Nocnicę","Nocnicą","Nocnicy","Nocnico"],"Sybilla":[1,"Sybilli","Sybilli","Sybillę","Sybillą","Sybilli","Sybillo"],"Jaga":[1,"Jagi","Jadze","Jagę","Jagą","Jadze","Jago"],"Meduzanna":[1,"Meduzanny","Meduzannie","Meduzannę","Meduzanną","Meduzannie","Meduzanno"],"Kometa":[1,"Komety","Komecie","Kometę","Kometą","Komecie","Kometo"],"Ćma":[1,"Ćmy","Ćmie","Ćmę","Ćmą","Ćmie","Ćmo"],"Czeluścia":[1,"Czeluści","Czeluści","Czeluścię","Czeluścią","Czeluści","Czeluścio"]};
+  const CASES=['gen','dat','acc','ins','loc','voc'];
+  const has=n=>Object.prototype.hasOwnProperty.call(T,n);
+  const dec=(n,c)=>has(n)&&CASES.includes(c)?T[n][CASES.indexOf(c)+1]:n;
+  const female=n=>has(n)?!!T[n][0]:/a$/.test(n);
+  const z=n=>(/^(sz[^aąeęioóuy]|s[^zaąeęioóuy]|[zśźż][^aąeęioóuy])/i.test(n)?'ze ':'z ')+dec(n,'ins');
+  const fill=(s,k,n)=>s.replace(new RegExp('\\{'+k+'(?:_(gen|dat|acc|ins|loc|voc))?\\}','g'),(_,c)=>c?dec(n,c):n);
+  return{names:Object.keys(T),dec,female,z,fill};
+})();
+
 /* ---------- relacje między znajomymi (REL): kto z kim trzyma, kto komu życzy chochli ---------- */
 const REL=(()=>{
   const KEY='osciek.relacje',LOG='osciek.zdarzenia';
@@ -1991,13 +2003,8 @@ const REL=(()=>{
   const ALLY=['kumple','rodzina','para'];
   const INFO={kumple:['kumple','#1f7a3a'],rodzina:['rodzina','#8a5a2b'],para:['para','#d6457e'],kosa:['kosa','#c22f1f'],wzdycha:['wzdycha','#b04ad0'],dlug:['dług','#1b6fb3']};
   let edges=[],hist=[];const subs=[];
-  // odmiana imion: dopełniacz, celownik, biernik, narzędnik
-  const DEC={Zbyszek:'Zbyszka,Zbyszkowi,Zbyszka,Zbyszkiem',Grażka:'Grażki,Grażce,Grażkę,Grażką',Bogdan:'Bogdana,Bogdanowi,Bogdana,Bogdanem',
-    Halina:'Haliny,Halinie,Halinę,Haliną',Mietek:'Mietka,Mietkowi,Mietka,Mietkiem',Jadzia:'Jadzi,Jadzi,Jadzię,Jadzią',Zenek:'Zenka,Zenkowi,Zenka,Zenkiem',
-    Wiesia:'Wiesi,Wiesi,Wiesię,Wiesią',Janusz:'Janusza,Januszowi,Janusza,Januszem',Krysia:'Krysi,Krysi,Krysię,Krysią',Stefan:'Stefana,Stefanowi,Stefana,Stefanem',
-    Danka:'Danki,Dance,Dankę,Danką',Rysiek:'Ryśka,Ryśkowi,Ryśka,Ryśkiem',Bożenka:'Bożenki,Bożence,Bożenkę,Bożenką'};
-  const dec=(n,c)=>Object.prototype.hasOwnProperty.call(DEC,n)?DEC[n].split(',')[['gen','dat','acc','ins'].indexOf(c)]||n:n;
-  const Z=n=>(/^(Z|St)/.test(n)?'ze ':'z ')+N(n);
+  const dec=IMN.dec;
+  const Z=IMN.z;
   const D=n=>dec(n,'gen'),C=n=>dec(n,'dat'),B=n=>dec(n,'acc'),N=n=>dec(n,'ins');
   const pick=a=>a[Math.random()*a.length|0];
   const j=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
@@ -2185,7 +2192,7 @@ const REL=(()=>{
     const all=of(n);if(!all.length)return null;
     const d=document.createElement('div');
     for(const q of all){
-      const s=document.createElement('span');s.textContent=label(n,q.other)+': '+q.other;
+      const s=document.createElement('span');s.textContent=q.type==='wzdycha'||q.type==='dlug'?label(n,q.other)+' '+IMN.dec(q.other,'gen'):label(n,q.other)+': '+q.other;
       s.style.cssText='display:inline-block;margin:2px 4px 0 0;padding:0 6px;border-radius:8px;font-size:14px;color:#fffaf0;background:'+INFO[q.type][1];d.append(s);
     }
     return d;
@@ -2285,7 +2292,7 @@ const DOCINKI=(()=>{
 /* ---------- znajomi z zupy: imienne stwory, które cię pamiętają ---------- */
 const NEM=(()=>{
   const KEY='osciek.znajomi',MAX=6;
-  const NAMES=[['Zbyszek',0],['Grażka',1],['Bogdan',0],['Halina',1],['Mietek',0],['Jadzia',1],['Zenek',0],['Wiesia',1],['Janusz',0],['Krysia',1],['Stefan',0],['Danka',1],['Rysiek',0],['Bożenka',1]];
+  const NAMES=IMN.names.map(n=>[n,IMN.female(n)?1:0]);
   const T={
     zad:{e:['Zadziora','Zadziora'],c:'#ff6b4a',hi:['No chodź tu!','Jeszcze runda!','Szukam cię od rana.'],ow:['Tylko tyle?!','Teraz to się wkurzam.'],win:['Masz za swoje!','I po zupie.']},
     tch:{e:['Cykor','Cykorka'],c:'#7fd8ff',hi:['O nie, to znowu ty.','Ja tylko przepływam!'],ow:['Aua! Zmywam się!','Mamooo!'],win:['Ojej… udało się?!','To było niechcący!']},
@@ -2409,7 +2416,7 @@ const NEM=(()=>{
     const R=viewR()*.7,a=Math.atan2(o.y-P.y,o.x-P.x),dx=P.x+Math.cos(a)*R-o.x,dy=P.y+Math.sin(a)*R-o.y;
     o.x+=dx;o.y+=dy;if(o.seg)for(const p of o.seg){p.x+=dx;p.y+=dy}
     if(h.side==='help'){o.ally=time+9;say={m:o,txt:'Łapy precz od '+REL.dec(m.zn.n,'gen')+'!',until:time+2.6};toast(q.n+' płynie na ratunek '+REL.dec(m.zn.n,'dat')+'!')}
-    else{o.foe=m;o.foeT=time+8;say={m:o,txt:m.zn.n+'! Teraz mi nie uciekniesz!',until:time+2.6};toast(q.n+' korzysta z okazji i rzuca się na '+REL.dec(m.zn.n,'acc')+'!')}
+    else{o.foe=m;o.foeT=time+8;say={m:o,txt:IMN.dec(m.zn.n,'voc')+'! Teraz mi nie uciekniesz!',until:time+2.6};toast(q.n+' korzysta z okazji i rzuca się na '+REL.dec(m.zn.n,'acc')+'!')}
     if(ODB.has('drabina'))news(h.side==='help'?q.n+(q.f?' rzuciła':' rzucił')+' się na ratunek '+REL.dec(m.zn.n,'dat')+'.':q.n+(q.f?' wtrąciła':' wtrącił')+' się do twojej bójki, bo ma kosę '+REL.z(m.zn.n)+'.');
     REL.emit({ev:h.side==='help'?'help':'clash',a:q.n,b:m.zn.n});
   }
@@ -2435,7 +2442,7 @@ const NEM=(()=>{
     const R=viewR(),p=around(R*.9,R*1.05),a=Math.atan2(P.y-p.y,P.x-p.x),mass=P.mass*(.92+.14*e.lvl)+4;
     const m={x:p.x,y:p.y,a,mass,m0:mass,type:e.type,hue:e.hue,eq:copyEq(e.eq),st:null,t:0,acd:1,bcd:0,stun:0,scd:0,cd:2,ph:rnd(0,TAU),turn:2,wa:a,zn:e,seg:e.type==='bone'?body(p.x,p.y,a,mass):null};
     const kind=back?'cheat':!e.met?'meet':e.ls||'back_again';e.ls='';
-    e.sp=(e.sp||0)+1;mobs.push(m);last=e;bubble(m,'hi');if(e.av){if(Math.random()<.4)say.txt='To za: '+e.av+'!'}else if(e.vs.a>e.vs.b&&Math.random()<.5)say.txt='Jest '+e.vs.a+':'+e.vs.b+' dla mnie.';
+    e.sp=(e.sp||0)+1;mobs.push(m);last=e;bubble(m,'hi');if(e.av){if(Math.random()<.4)say.txt='To za '+IMN.dec(e.av,'acc')+'!'}else if(e.vs.a>e.vs.b&&Math.random()<.5)say.txt='Jest '+e.vs.a+':'+e.vs.b+' dla mnie.';
     beep(180,520,.4,'sawtooth',.07);toast(title(e)+(!e.met?' wypływa z głębin!':e.f?' wróciła!':' wrócił!'));e.met=1;save();
     if(!want)queue.push({kind,m,e,line:say2(e,back?'cheat':'hi')});
     return m;
@@ -2476,8 +2483,8 @@ const NEM=(()=>{
           el('div','color:#c22f1f','Lęk: '+(e.kw?WK[e.w][0]+' ('+WK[e.w][1]+')':'???')));
         const rel=[];
         if(e.vs.a||e.vs.b)rel.push('z tobą '+e.vs.a+':'+e.vs.b);
-        if(e.g)rel.push('ma kosę, przeciwnik: '+e.g);
-        if(e.av)rel.push('mści się za: '+e.av);
+        if(e.g)rel.push('ma kosę '+IMN.z(e.g));
+        if(e.av)rel.push('mści się za '+IMN.dec(e.av,'acc'));
         if(rel.length)t.append(el('div','color:#6b5bd6',rel.join(' · ')));
       }
       const ch=REL.chips(e.n);if(ch)t.append(ch);
@@ -2578,7 +2585,7 @@ const NEM=(()=>{
       // ktoś z drabiny bierze to do siebie
       const sad=REL.mourn(e.n);
       if(sad.gift)earn(sad.gift);
-      if(!sad.av&&heir&&Math.random()<.5){const a=pick(list);a.av=e.n;news(a.n+' poprzysięga zemstę za: '+e.n+'.')}
+      if(!sad.av&&heir&&Math.random()<.5){const a=pick(list);a.av=e.n;news(a.n+' poprzysięga zemstę za '+IMN.dec(e.n,'acc')+'.')}
       REL.emit({ev:'eaten',a:e.n});REL.drop(e.n);
       save();
       toast((e.boss?'ZEMSTA! ':r===0&&bonus===25?'Gar bez króla! ':'Po sprawie: ')+name+' w brzuchu!');beep(330,990,.4,'triangle',.15);if(say&&say.m===m)say=null;
@@ -7604,12 +7611,12 @@ const AQUA=(()=>{
 /* PLOTKI:start */
 const PLOTKI=(()=>{
   const KEY='osciek.plotki',MAXF=24,MAXH=20;
-  // {a} {b} imiona (tylko w mianowniku), {A:on|ona} {B:on|ona} końcówki wg płci, „Chude” = gracz (rodzaj nijaki)
+  // {a} {b} imiona w mianowniku, {a_gen} {b_dat} {b_acc}… w przypadkach, {A:on|ona} {B:on|ona} końcówki wg płci, „Chude” = gracz (rodzaj nijaki)
   // każde zdarzenie ma trzy wersje: prawda, podkoloryzowana, kompletna bzdura
   const T={
     duel:[[
       '{a} {A:spuścił|spuściła} łomot, a {b} liże ości.','Słyszeliście? {a} kontra {b}. Wygrywa {a}.','{b} dzisiaj bez humoru. To przez to, co zrobił{A:|a} {a}.',
-      '{a} i {b} się pobili. {b} mówi, że to był remis. Nie był.','Ja tam {b} nie zazdroszczę. {a} nie bierze jeńców.','{a} {A:pogonił|pogoniła} towarzystwo. Najbardziej dostało się, wiadomo, komu: {b}.',
+      '{a} i {b} się pobili. {b} mówi, że to był remis. Nie był.','Ja tam {b_dat} nie zazdroszczę. {a} nie bierze jeńców.','{a} {A:pogonił|pogoniła} towarzystwo. Najbardziej dostało się, wiadomo, komu: {b_dat}.',
     ],[
       '{a} {A:rzucił|rzuciła} stworem o dno. Stworem nazywa się {b}.','Podobno {b} {B:latał|latała} po całym garze jak pieprz.','{a} {A:wygrał|wygrała} jedną płetwą. Drugą się drapał{A:|a}.',
       '{b} {B:płakał|płakała} tak, że zupa zrobiła się słona.',
@@ -7641,7 +7648,7 @@ const PLOTKI=(()=>{
     avenge:[[
       '{a} przysięga zemstę. Powód ma na imię {b}.','{a} nie śpi, nie je, tylko powtarza: „{b}, {b}”.','Lepiej nie wchodzić w drogę. {a} ma żałobę z zębami.',
     ],[
-      '{a} {A:ostrzył|ostrzyła} zęby o dno przez całą noc. Za: {b}.','{a} {A:zapuścił|zapuściła} zemstową bliznę. Specjalnie.',
+      '{a} {A:ostrzył|ostrzyła} zęby o dno przez całą noc. To za {b_acc}.','{a} {A:zapuścił|zapuściła} zemstową bliznę. Specjalnie.',
     ],[
       '{a} {A:przysiągł|przysięgła} zjeść każdego, komu się {b} choć raz {B:przyśnił|przyśniła}. Czyli nas!','{b} wraca jako duch i podpowiada, kogo gryźć. {a} słucha.',
     ]],
@@ -7695,7 +7702,7 @@ const PLOTKI=(()=>{
       '{a} {A:ogłosił|ogłosiła}, że rosół to od dziś pomidorowa. Kto się sprzeciwi, idzie na grzankę.',
     ]],
     clash:[[
-      'Chude gryzło, a tu wpada {a}. Bronić. Kogo? {b}.','{a} {A:wtrącił|wtrąciła} się do cudzej bójki. {b} nie narzeka.',
+      'Chude gryzło, a tu wpada {a}. Bronić. Kogo? {b_acc}.','{a} {A:wtrącił|wtrąciła} się do cudzej bójki. {b} nie narzeka.',
     ],[
       '{a} {A:wparował|wparowała} w bójkę jak chochla w kluski.',
     ],[
@@ -7705,8 +7712,8 @@ const PLOTKI=(()=>{
     rodzina:[['Okazuje się, że {a} i {b} to rodzina. Ten sam kręgosłup po babci.','{a} i {b} z jednej ikry. Widać po zgryzie.'],['{a} i {b} kłócą się o spadek: jedną muszlę i pół ości.'],['{a} i {b} to bliźnięta rozdzielone durszlakiem.']],
     para:[['{a} i {b}. Razem. Ja nic nie mówię, ja tylko chlupię.','Para w garze: {a} i {b}. Para z gara to przy tym nic.','{a} i {b} smyrają się ogonami za marchewką.'],['{a} i {b} już mają sto jajek. Co najmniej.','Podobno {b} {B:przyniósł|przyniosła} w prezencie całego jeżowca. To miłość.'],['{a} i {b} biorą ślub w durszlaku. Gości odcedzą.']],
     kosa:[['{a} i {b} mają kosę. Nie sadzać razem.','{a} i {b}: tam wrze bardziej niż w garnku.'],['{a} i {b} nie mogą pływać w tej samej ćwiartce gara. Sąd tak postanowił.'],['{a} i {b} pokłócili się tak, że zupa się zwarzyła.']],
-    wzdycha:[['{a} wzdycha. Do kogo? {b}. Biedactwo.','{a} puszcza bąbelki w kształcie serduszek. Adresat: {b}.','{b} nic nie wie, a {a} od rana układa plankton w inicjały.'],['{a} {A:śpiewał|śpiewała} serenadę pod muszlą. {b} {B:udawał|udawała}, że nie ma nikogo w domu.'],['{a} {A:wytatuował|wytatuowała} sobie imię na każdej ości. Imię brzmi: {b}. A ości ma sporo.']],
-    dlug:[['{a} wisi forsę. Wierzyciel: {b}.','{a} unika tej części gara, gdzie pływa {b}. Długi.'],['{a} {A:pożyczył|pożyczyła} ogon i nie oddał{A:|a}. {b} liczy odsetki.'],['{a} {A:przegrał|przegrała} w kości własne kości. Teraz należą do: {b}.']],
+    wzdycha:[['{a} wzdycha. Do kogo? Do {b_gen}. Biedactwo.','{a} puszcza bąbelki w kształcie serduszek. Adresat: {b}.','{b} nic nie wie, a {a} od rana układa plankton w inicjały.'],['{a} {A:śpiewał|śpiewała} serenadę pod muszlą. {b} {B:udawał|udawała}, że nie ma nikogo w domu.'],['{a} {A:wytatuował|wytatuowała} sobie imię na każdej ości. Imię brzmi: {b}. A ości ma sporo.']],
+    dlug:[['{a} wisi forsę. Wierzyciel: {b}.','{a} unika tej części gara, gdzie pływa {b}. Długi.'],['{a} {A:pożyczył|pożyczyła} ogon i nie oddał{A:|a}. {b} liczy odsetki.'],['{a} {A:przegrał|przegrała} w kości własne kości. Teraz należą do {b_gen}.']],
     boss:[['Stara Pokrywka leży. Chude ją załatwiło. Serio!','Słyszeliście brzdęk? To koniec Pokrywki.'],['Chude zdjęło Pokrywkę jedną płetwą.','Pokrywka błagała o litość. Po pokrywkowemu.'],['Chude zjadło Pokrywkę i teraz dzwoni przy pływaniu.','Od dziś garnek bez przykrycia. Wszyscy wystygniemy przez Chude.']],
     pig:[['Chude złapało świnkę. Różową. Teraz śmiga.','Świnka zjedzona. A taka była szybka.'],['Po tej śwince Chude widzi dźwięki.'],['Chude chrumka przez sen. Świnka od środka przejęła ster.']],
     stage:[['Chude urosło. Jeszcze wczoraj było przystawką.','Patrzcie, jakie Chude się zrobiło. Udawajmy miłych.'],['Chude rośnie tak, że zupy ubywa.'],['Chude urosło do rozmiarów ziemniaka. Ziemniak czuje się zagrożony.']],
@@ -7778,7 +7785,7 @@ const PLOTKI=(()=>{
   const gender=(t,f)=>t.replace(/\{([AB]):([^|}]*)\|([^}]*)\}/g,(_,w,m,k)=>(w==='A'?f.af:f.bf)?k:m);
   function text(f,lvl){
     let t=pick(T[f.ev][lvl]);
-    t=gender(t,f).replace(/\{a\}/g,f.a).replace(/\{b\}/g,f.b);
+    t=IMN.fill(IMN.fill(gender(t,f),'a',f.a),'b',f.b);
     const o=pick(OPEN[lvl]);
     // zdanie, które samo zaczyna się od źródła, nie dostaje drugiego wstępu
     return o&&!/^(Podobno|Mówią|Mówi|Słyszał|Słyszeliście|Widzieli|Kumpel|Okazuje|Pamiętacie|Kojarzycie|Cicho|Uwaga)/.test(t)?o+' '+t:t;
@@ -8799,7 +8806,7 @@ const LINK=(()=>{
     const loss=P.mass*clamp(.08*p.mass/P.mass,.02,.2);
     P.inv=.8;burst(P.x,P.y,'#ff6b5a',10,radius(P.mass));beep(160,60,.2,'square',.1);
     tx({t:'got',to:p.id,g:loss*.5});
-    if(P.mass-loss<4){tx({t:'ko',to:p.id});die(null);toast('Chrup! Robota gracza '+p.n+'.');return}
+    if(P.mass-loss<4){tx({t:'ko',to:p.id});die(null);toast('Chrup! Robota gracza '+IMN.dec(p.n,'gen')+'.');return}
     P.mass-=loss;fitSeg();
   }
   const alive=p=>p.seen&&!p.dead&&performance.now()-p.seen<3000;
