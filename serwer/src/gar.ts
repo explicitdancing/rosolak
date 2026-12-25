@@ -18,7 +18,7 @@ interface Bones { id: number; by: number; m: number; d: number; eq: Equipment }
 interface Nemesis { id: number; of: number; sp: string; hue: number; r: number; lvl: number; eq: Equipment }
 /** kind: death | boil | ate | avenged | pot (wspólny gar zakipiał); who: kogo dotyczy, by: kto to zrobił */
 interface News { n: number; kind: string; who: number; by: number }
-export interface Pot { seq: number; members: Member[]; bones: Bones[]; nems: Nemesis[]; news: News[]; seen: string[]; fill?: number; boils?: number }
+export interface Pot { seq: number; members: Member[]; bones: Bones[]; nems: Nemesis[]; news: News[]; seen: string[]; fill?: number; boils?: number; fed?: Record<number, string> }
 
 export const emptyPot = (): Pot => ({ seq: 0, members: [], bones: [], nems: [], news: [], seen: [] });
 
@@ -58,8 +58,12 @@ export function apply(pot: Pot, msg: Record<string, unknown>): { status: number;
   const uid = typeof msg.u === 'string' && /^[A-Z0-9]{8,16}$/.test(msg.u) ? `${me.id}:${msg.u}` : '';
   if (op === 'death' || op === 'boil' || op === 'avenge' || op === 'feed') {
     if (!uid) return bad(400, 'u');
-    if (!pot.seen.includes(uid)) {
-      pot.seen = [...pot.seen, uid].slice(-SEEN);
+    // dokarmień jest dużo, więc nie wypychają z `seen` śmierci i pomst: gra ma w drodze jedno naraz,
+    // wystarczy pamiętać ostatnie każdego gracza
+    const repeat = op === 'feed' ? pot.fed?.[me.id] === uid : pot.seen.includes(uid);
+    if (!repeat) {
+      if (op === 'feed') pot.fed = { ...pot.fed, [me.id]: uid };
+      else pot.seen = [...pot.seen, uid].slice(-SEEN);
       dirty = true;
       const news = (kind: string, whom: number, by: number) => {
         pot.news = [...pot.news, { n: ++pot.seq, kind, who: whom, by }].slice(-NEWS);
