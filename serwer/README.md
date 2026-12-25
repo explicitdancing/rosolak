@@ -1,7 +1,8 @@
 # Serwer „Razem w zupie”
 
 Cloudflare Worker + Durable Objects (SQLite, WebSocket Hibernation). Jeden pokój = jeden obiekt.
-Przekazuje tylko stan graczy; jedzenie i potwory każdy telefon liczy sam. Nic nie zapisuje.
+Na żywo przekazuje tylko stan graczy; jedzenie i potwory każdy telefon liczy sam. Zapisuje jedynie
+„gar paczki” prywatnego pokoju (`src/gar.ts`): ości, nemezis i wieści, same liczby.
 `/` to gra w przeglądarce (kopia `../index.html` z chwili wdrożenia), `/ws?room=KOD` to WebSocket.
 Protokół dla klientów (dowolny silnik): [PROTOCOL.md](PROTOCOL.md).
 
@@ -31,6 +32,7 @@ czy dotyczy darmowego limitu. Po przekroczeniu serwer stoi do północy, bez rac
 - Żadnych danych osobowych ani czatu: imiona przydziela serwer jako numer z listy w grze.
 - Serwer przepisuje każdą wiadomość pole po polu, sprawdza tempo i odległość trafień i przycina łup.
 - Masę i pozycję zgłasza telefon, więc oszukać się da. To gra dla znajomych.
+- Gar paczki: kto zna kod pokoju, czyta go i dopisuje. Zapis to kilka wierszy na jedno życie.
 - Nie ma limitu na adres IP: ktoś, kto zna adres serwera, może wyczerpać dzienny darmowy limit.
 
 ## Praca nad kodem

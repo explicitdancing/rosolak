@@ -80,5 +80,45 @@ assert.equal(stranger.me.t, 'welcome');
 await assert.rejects(open('PUB0'));
 await assert.rejects(open('KROTKI'));
 
+// gar paczki
+const pot = code();
+const web = base.replace(/^ws/, 'http');
+const gar = async (room, body) => {
+  const r = await fetch(`${web}/gar?room=${room}`, { method: 'POST', body: JSON.stringify(body) });
+  return { status: r.status, body: r.headers.get('content-type')?.includes('json') ? await r.json() : null };
+};
+const A = 'AAAAAAAAAAAAAAAA', B = 'BBBBBBBBBBBBBBBB';
+assert.equal((await gar('PUB1', { who: A, op: 'sync' })).status, 400, 'publiczny pokój nie ma garu');
+assert.equal((await gar(pot, { who: 'x', op: 'sync' })).status, 400);
+assert.equal((await gar(pot, { who: A, op: 'nic' })).status, 400);
+assert.equal((await gar(pot, { who: A, op: 'sync', smiec: 'x'.repeat(2000) })).status, 413);
+const s1 = (await gar(pot, { who: A, op: 'sync' })).body;
+assert.equal(s1.you, 1);
+assert.equal(JSON.stringify(s1).includes(A), false, 'token nie wraca');
+const death = { who: A, op: 'death', u: 'ZGON0001', m: 5e12, d: 99, eq: { head: { type: 'jaw', tier: 9 } }, killer: { sp: '<b>', hue: 30, r: 90 }, chat: 'hej' };
+await gar(pot, death);
+const s2 = (await gar(pot, death)).body; // powtórka po zerwaniu
+assert.equal(s2.bones.length, 1);
+assert.equal(s2.bones[0].m, 1e8);
+assert.equal(s2.bones[0].d, 9);
+assert.equal(s2.nems.length, 1);
+assert.deepEqual([s2.nems[0].sp, s2.nems[0].r, s2.nems[0].lvl], ['', 2.5, 1]);
+assert.equal(JSON.stringify(s2).includes('hej'), false);
+const nem = s2.nems[0].id;
+assert.equal((await gar(pot, { who: A, op: 'avenge', u: 'SAM00001', nem })).body.nems.length, 1, 'sam siebie nie pomścisz');
+const s3 = (await gar(pot, { who: B, op: 'avenge', u: 'ZEMSTA01', nem })).body;
+assert.equal(s3.you, 2);
+assert.equal(s3.nems.length, 0);
+const s4 = (await gar(pot, { who: A, op: 'sync', since: s2.seq })).body;
+assert.deepEqual(s4.news.map((x) => [x.kind, x.who, x.by]), [['avenged', 1, 2]]);
+// nemezis, który zjada kolejnego, awansuje i zmienia ofiarę
+const n2 = (await gar(pot, { who: A, op: 'death', u: 'ZGON0002', m: 300, killer: { sp: 'krab', r: 1.4 } })).body.nems[0].id;
+const s5 = (await gar(pot, { who: B, op: 'death', u: 'ZGON0003', m: 200, nem: n2 })).body;
+assert.deepEqual([s5.nems.length, s5.nems[0].lvl, s5.nems[0].of], [1, 2, 2]);
+// stałe imię na żywo
+const named = await open(pot);
+named.send({ t: 'join', v: 2, who: A });
+assert.equal((await named.next()).k, s1.players[0].k);
+
 console.log('OK');
 process.exit(0);

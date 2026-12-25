@@ -61,3 +61,22 @@ Zbyszek, Grażka, Bogdan, Halina, Mietek, Jadzia, Zenek, Wiesia, Janusz, Krysia,
 ## Limity i zamknięcia
 Ramka do 1 KB, 8 graczy, zapas 40 wiadomości odnawiany 20/s.
 1002 zła wersja (nie ponawiać) · 4002 pełny pokój (nie ponawiać) · 1008 za szybko · 1009 za duże · 1007 nie JSON.
+
+## Gar paczki (`POST /gar?room=KOD`)
+Pamięć prywatnego pokoju, działa bez WebSocketa. Tylko kod 10-znakowy (nie `PUB…`). Treść: JSON do 1 KB.
+
+| pole | |
+|---|---|
+| `who` | token gracza, 16 znaków z alfabetu kodu, losowany raz i trzymany na telefonie; nie wraca w odpowiedzi |
+| `op` | `sync` (odczyt), `death`, `boil` (wykipienie), `avenge` |
+| `u` | id zdarzenia (8–16 znaków `A-Z0-9`), przy każdym `op` poza `sync`; powtórka nic nie zmienia |
+| `since` | ostatnie widziane `seq`; `news` zawiera tylko nowsze |
+| `m`, `d`, `eq` | `death`/`boil`: masa, głębokość 0–9, części |
+| `killer` | `death`: `{"sp":"krab","hue":30,"r":1.4,"eq":{…}}`, `r` = masa zabójcy / masa ofiary (1–2,5) |
+| `nem` | `avenge`: id pokonanego nemezis; `death`: id nemezis, który zabił (awansuje) |
+
+Odpowiedź: `{"you","seq","players":[{"id","k"}],"bones":[{"id","by","m","d","eq"}],"nems":[{"id","of","sp","hue","r","lvl","eq"}],"news":[{"n","kind","who","by"}]}`.
+`news.kind`: `death`, `boil`, `ate` (`by` = id nemezis), `avenged` (`who` pomszczony, `by` mściciel).
+Limity: 30 ości, 40 wieści, 14 graczy na gar, 60 zapytań na minutę na gar. 400 złe dane, 403 pełny gar, 413 za duże, 429 za często.
+
+`join` przyjmuje też `who`: gracz znany w garze dostaje zawsze to samo imię, o ile jest wolne.
