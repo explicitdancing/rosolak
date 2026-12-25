@@ -6,6 +6,14 @@ Niezależny od silnika: czysty WebSocket i tekstowe ramki JSON. Wzorcem jest `sr
 `wss://<adres>/ws?room=<KOD>`. KOD to 10 znaków z `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, losowany przez klienta
 kryptograficznie. Zły kod: HTTP 400; pokój zapchany gniazdami: HTTP 503.
 
+### Szybka gra (pokoje publiczne)
+KOD może być też `PUB1`…`PUB9`. Klient łączy się z `PUB1`; po zamknięciu 4002 od razu próbuje następnego.
+Po zerwaniu wraca do tego samego numeru. Osobnego matchmakera nie ma, więc nie kosztuje to dodatkowych żądań.
+
+## Gdzie są inni
+Serwer nie ma osobnej wiadomości: pozycje wszystkich w pokoju przychodzą w `s`. Klient sam rysuje radar i strzałki,
+a „płyń do gracza” to przeniesienie własnego stworka obok jego ostatniej pozycji (gra HTML: nie częściej niż co 15 s).
+
 Pierwsza wiadomość musi być `join`. Tekst `ping` (nie JSON) dostaje `pong`; wysyłać co ok. 20 s.
 
 ## Jednostki

@@ -26,7 +26,8 @@ gracza dziennie (4 graczy: ok. 14 h pokoju). Cennik podaje przelicznik dla rozli
 czy dotyczy darmowego limitu. Po przekroczeniu serwer stoi do północy, bez rachunku.
 
 ## Zabezpieczenia i granice
-- Kod pokoju: 10 losowych znaków; bez niego nie da się dołączyć.
+- Prywatny pokój: 10 losowych znaków; bez kodu nie da się dołączyć.
+- Pokoje publiczne `PUB1`…`PUB9` („Graj online”): wejdzie do nich każdy, kto zna adres serwera.
 - Żadnych danych osobowych ani czatu: imiona przydziela serwer jako numer z listy w grze.
 - Serwer przepisuje każdą wiadomość pole po polu, sprawdza tempo i odległość trafień i przycina łup.
 - Masę i pozycję zgłasza telefon, więc oszukać się da. To gra dla znajomych.

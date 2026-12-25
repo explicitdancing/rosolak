@@ -7,8 +7,9 @@ interface Env {
   ASSETS: Fetcher;
 }
 
-/** 10 znaków z alfabetu bez 0/O i 1/I: ok. 50 bitów, kodu nie da się zgadnąć. */
-const CODE = /^[A-HJ-NP-Z2-9]{10}$/;
+/** Prywatny pokój: 10 znaków z alfabetu bez 0/O i 1/I (ok. 50 bitów, nie do zgadnięcia).
+ *  Publiczne PUB1…PUB9: klient wchodzi do pierwszego, w którym jest miejsce. */
+const CODE = /^([A-HJ-NP-Z2-9]{10}|PUB[1-9])$/;
 const MAX_PLAYERS = 8;
 const MAX_SOCKETS = 12;
 const MAX_MESSAGE = 1024;
