@@ -8919,6 +8919,40 @@ const LINK=(()=>{
 })();
 /* SIEC:end */
 
+/* ZAPIS:start — eksport wszystkich kluczy osciek.* dla wersji Godot (opis: patches/zapis.md) */
+{
+  const SKIP=['osciek.serwer','osciek.pokoj']; // ustawienia tego urządzenia
+  const pack=()=>{
+    if(P&&!P.dead&&P.t>0)saveRun(); // tylko gdy przebieg trwa: saveRun() na świeżej ikrze skasowałby zapis
+    const k={};
+    try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('osciek.')&&!SKIP.includes(n))k[n]=localStorage.getItem(n)}}catch(e){}
+    return JSON.stringify({gra:'rosolak',format:1,czas:Date.now(),klucze:k});
+  };
+  const el=(tag,cls,css,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(css)n.style.cssText=css;if(txt!=null)n.textContent=txt;return n};
+  let sheet=null,out,copy;
+  const btn=el('button','opt','','Kopiuj zapis');btn.id='savebtn';
+  btn.onclick=()=>{
+    if(!sheet){
+      sheet=el('div','screen','z-index:6;overflow:auto');sheet.id='zap';
+      const box=el('div','','width:100%;max-width:360px;padding:12px;margin:auto');
+      out=el('textarea','','width:100%;box-sizing:border-box;font:13px monospace;padding:8px;border:3px solid #1a1420;border-radius:10px;background:#fffaf0;color:#1a1420;user-select:text;-webkit-user-select:text;touch-action:auto');
+      out.id='zapout';out.readOnly=true;out.rows=6;
+      copy=el('button','go','margin-top:8px','Skopiuj');
+      copy.onclick=async()=>{
+        out.focus();out.select();out.setSelectionRange(0,out.value.length);
+        let ok=false;try{await navigator.clipboard.writeText(out.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}
+        copy.textContent=ok?'Skopiowane!':'Zaznacz wszystko i skopiuj ręcznie';
+      };
+      const back=el('button','opt','margin-top:8px','Wróć');back.onclick=()=>{sheet.hidden=true};
+      box.append(el('h2','','margin:0 0 6px;font-size:34px;color:#6b5bd6','Twój zapis'),
+        el('p','','','Skopiuj i wklej w Rosołaku z APK, żeby przenieść swojego stworka.'),out,copy,back);
+      sheet.append(box);document.body.append(sheet);
+    }
+    out.value=pack();copy.textContent='Skopiuj';sheet.hidden=false;
+  };
+  $('edit').parentNode.append(btn);
+}
+/* ZAPIS:koniec */
 window.claude?.hot?.snapshot(()=>P.dead?{}:snap());
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
@@ -8928,7 +8962,7 @@ window.__back=()=>{
   const q=s=>document.querySelector(s),open=e=>e&&!e.hidden,tap=e=>{e.click();return true};
   if(open(q('#cine'))){dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));return true}
   if(open(q('#aquaui')))return tap(q('#aquaui button'));
-  for(const id of['#pal','#rod','#ladder']){const s=q(id);if(open(s)){const b=[...s.querySelectorAll('button')].find(x=>x.textContent==='Wróć');if(b)return tap(b);s.hidden=true;return true}}
+  for(const s of document.querySelectorAll('.screen:not(#menu):not(#moult)')){if(open(s)){const b=[...s.querySelectorAll('button')].find(x=>x.textContent==='Wróć');if(b)return tap(b);s.hidden=true;return true}}
   if(open(q('#build')))return tap(q('#done'));
   if(open(q('#moult')))return false;
   if(!open(q('#menu')))return tap(q('#pause'));
