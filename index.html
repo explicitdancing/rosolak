@@ -8309,7 +8309,7 @@ const LINK=(()=>{
   const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',CODE=/^[A-HJ-NP-Z2-9]{10}$/;
   const newCode=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>ABC[b%32]).join('');
   const peers=new Map();
-  let ws=null,me=0,mine='',meet=false,eqSent='',lastSent='',sentAt=0,biteAt=0,want=null,retry=0,timer=0,status='',onchange=()=>{};
+  let ws=null,me=0,mine='',meet=false,hopAt=0,list=null,eqSent='',lastSent='',sentAt=0,biteAt=0,want=null,retry=0,timer=0,status='',onchange=()=>{};
   const say=t=>{status=t;onchange()};
   const tx=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
   const myEq=()=>{const o={};for(const k in P.eq)o[k]={type:P.eq[k].type,tier:P.eq[k].tier};return o};
@@ -8327,26 +8327,30 @@ const LINK=(()=>{
   function close(){const w=ws;ws=null;me=0;peers.clear();if(w){w.onclose=w.onmessage=w.onopen=null;w.close()}}
   function leave(){want=null;clearTimeout(timer);close();say('Grasz solo.')}
   function join(addr,room){
-    leave();const u=url(addr);room=String(room).toUpperCase().replace(/[^A-Z0-9]/g,'');
+    leave();const u=url(addr),auto=room==='auto';room=auto?'':String(room).toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!u)return say('Wpisz adres serwera.');
-    if(!CODE.test(room))return say('Kod pokoju ma 10 znaków. Zrób nowy albo wklej od kumpla.');
-    want={u:u+'?room='+room,room,first:true};retry=0;connect();
+    if(!auto&&!CODE.test(room))return say('Kod pokoju ma 10 znaków. Zrób nowy albo wklej od kumpla.');
+    // szybka gra: publiczne PUB1…PUB9, po kolei aż gdzieś jest miejsce
+    want={u,room,n:auto?1:0,first:true};retry=0;connect();
   }
   // po zerwaniu wraca sam, coraz rzadziej, aż do „Rozłącz”
   function connect(){
     close();if(!want)return;say(want.first?'Łączę…':'Zerwało. Łączę ponownie…');
-    try{ws=new WebSocket(want.u)}catch(e){ws=null;want=null;return say('Zły adres serwera.')}
+    try{ws=new WebSocket(want.u+'?room='+(want.n?'PUB'+want.n:want.room))}catch(e){ws=null;want=null;return say('Zły adres serwera.')}
     ws.onopen=()=>ws.send(JSON.stringify({t:'join',v:2,eq:myEq()}));
     ws.onclose=e=>{
       ws=null;me=0;peers.clear();
-      if(e.code===4002){want=null;return say('W tym pokoju jest pełno.')}
+      if(e.code===4002){
+        if(want.n&&want.n<9){want.n++;return connect()}
+        want=null;return say('Pełno. Spróbuj za chwilę.')
+      }
       if(e.code===1002){want=null;return say('Gra jest za stara dla tego serwera. Zaktualizuj.')}
       timer=setTimeout(connect,Math.min(15000,1000*2**retry++));say('Brak połączenia. Próbuję dalej…');
     };
     ws.onmessage=e=>{
       let q;try{q=JSON.parse(e.data)}catch(_){return}
       const p=peers.get(q.id);
-      if(q.t==='welcome'){me=q.id;mine=IMIONA[q.k]||'Gość';q.peers.forEach(add);meet=want.first&&q.peers.length>0;want.first=false;retry=0;eqSent='';lastSent='';say('Połączono. Jesteś: '+mine+'.')}
+      if(q.t==='welcome'){me=q.id;mine=IMIONA[q.k]||'Gość';q.peers.forEach(add);meet=want.first&&q.peers.length>0;want.first=false;retry=0;eqSent='';lastSent='';say('Połączono'+(want.n?' z zupą publiczną '+want.n:'')+'. Jesteś: '+mine+'.')}
       else if(q.t==='join'){add(q);toast(peers.get(q.id).n+' wpływa do zupy!');onchange()}
       else if(!p)return;
       else if(q.t==='left'){peers.delete(q.id);toast(p.n+' znika z zupy.');onchange()}
@@ -8370,10 +8374,18 @@ const LINK=(()=>{
     P.mass-=loss;fitSeg();
   }
   const alive=p=>p.seen&&!p.dead&&performance.now()-p.seen<3000;
+  // „Płyń do”: przenosi obok gracza przy następnej klatce gry; przerwa, żeby nie służyło za ucieczkę bez końca
+  function hop(id){
+    const p=peers.get(id),now=performance.now();if(!p||!alive(p))return say('Tego gracza nie ma teraz w zupie.');
+    if(now<hopAt)return say('Następny skok za '+Math.ceil((hopAt-now)/1000)+' s.');
+    hopAt=now+15000;meet=id;say('Wróć do gry, a wypłyniesz obok: '+p.n+'.');
+  }
+  const ARROWS=['→','↘','↓','↙','←','↖','↑','↗'];
+  const where=p=>!alive(p)?'w menu':ARROWS[Math.round(Math.atan2(p.y-P.y,p.x-P.x)/(Math.PI/4)+8)%8]+' '+Math.round(HYP(p.x-P.x,p.y-P.y)/100);
   function tick(dt){
     if(!ws||AQUA.on)return;
     if(meet){
-      const h=[...peers.values()].find(alive);
+      const h=meet===true?[...peers.values()].find(alive):[peers.get(meet)].find(p=>p&&alive(p));
       if(h){
         const a=Math.random()*TAU,d=radius(h.mass)+radius(P.mass)+260,dx=h.tx+Math.cos(a)*d-P.x,dy=h.ty+Math.sin(a)*d-P.y;
         P.x+=dx;P.y+=dy;for(const s of P.seg){s.x+=dx;s.y+=dy}P.inv=Math.max(P.inv,3);meet=false;toast('Jesteś obok: '+h.n);
@@ -8402,8 +8414,22 @@ const LINK=(()=>{
   setInterval(()=>{if(ws&&ws.readyState===1)ws.send('ping')},20000);
   const{tick:t0,screen}=NEM;
   NEM.tick=dt=>{t0(dt);tick(dt)};
+  // radar pod przyciskami: gdzie są inni (dalecy przy brzegu kółka)
+  function radar(){
+    const others=[...peers.values()].filter(alive);if(!others.length)return;
+    const R=38,cx=W-R-12,cy=140;
+    ctx.save();ctx.lineWidth=3;ctx.strokeStyle=INK;ctx.fillStyle='rgba(26,20,32,.55)';
+    ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fffaf0';circle(cx,cy,3.5);
+    ctx.fillStyle='#7fd8ff';
+    for(const p of others){
+      const dx=p.x-P.x,dy=p.y-P.y,d=HYP(dx,dy)||1,k=Math.min(1,Math.log1p(d/300)/Math.log1p(40))*(R-7)/d;
+      circle(cx+dx*k,cy+dy*k,5);
+    }
+    ctx.restore();
+  }
   NEM.screen=()=>{
-    screen();
+    screen();radar();
     for(const p of peers.values()){
       if(!alive(p))continue;
       const dx=(p.x-P.x)*zoom+FX.ox,dy=(p.y-P.y)*zoom*TILT+FX.oy,on=Math.abs(dx)<W/2&&Math.abs(dy)<H/2;
@@ -8425,22 +8451,42 @@ const LINK=(()=>{
       sheet=el('div','screen','z-index:6;overflow:auto');sheet.id='net';
       const box=el('div','','width:100%;max-width:360px;padding:12px;margin:auto');sheet.append(box);document.body.append(sheet);
       const field=(id,ph,v,max)=>{const i=el('input','',FIELD);i.id=id;i.placeholder=ph;i.value=v;i.maxLength=max;i.autocomplete='off';box.append(i);return i};
-      box.append(el('h2','','margin:0;font-size:34px;color:#6b5bd6','Razem w zupie'),el('p','','margin:6px 0','Zrób pokój i wyślij kod kumplowi, albo wklej kod od niego. Jedzenie i potwory każdy widzi swoje.'));
+      box.append(el('h2','','margin:0;font-size:34px;color:#6b5bd6','Razem w zupie'),el('p','','margin:6px 0','Jedzenie i potwory każdy widzi swoje.'));
+      const quick=el('button','go','width:100%;margin-top:4px','Graj online');box.append(quick);
+      list=el('div','','margin-top:8px');list.id='netlist';
+      const msg=el('p','','min-height:1.4em;margin:8px 0');msg.id='netmsg';
+      box.append(msg,list,el('p','','margin:12px 0 0','Tylko ze znajomymi: zrób pokój i wyślij kod, albo wklej kod od kumpla.'));
       const room=field('netroom','Kod pokoju (10 znaków)',get('osciek.pokoj'),12);
       const fresh=el('button','opt','margin-top:8px','Nowy pokój');
       fresh.onclick=async()=>{room.value=newCode();set('osciek.pokoj',room.value);room.select();try{await navigator.clipboard.writeText(room.value);fresh.textContent='Kod skopiowany!'}catch(e){fresh.textContent='Skopiuj kod z pola'}};
       box.append(fresh);
       const addr=window.ROSOL_SERWER==='auto'||SERWER?null:field('netaddr','Adres serwera',get('osciek.serwer'),80);
-      const msg=el('p','','min-height:1.4em;margin:8px 0');msg.id='netmsg';
       const go=el('button','opt','margin-top:4px','Połącz'),off=el('button','opt','margin:4px 0 0 8px','Rozłącz'),back=el('button','go','','Wróć');
-      onchange=()=>{msg.textContent=status+(peers.size?' W pokoju: '+[...peers.values()].map(p=>p.n).join(', ')+'.':'')};onchange();
-      go.onclick=()=>{set('osciek.pokoj',room.value);if(addr)set('osciek.serwer',addr.value);join(addr?addr.value:'',room.value)};
+      // wiersze powstają tylko przy zmianie składu, potem odświeża się sam tekst (przycisk nie ucieka spod palca)
+      let shown='';
+      const refresh=()=>{
+        const all=[...peers.values()],ids=all.map(p=>p.id).join();
+        if(ids!==shown){
+          shown=ids;list.textContent='';
+          for(const p of all){
+            const row=el('div','','display:flex;gap:8px;align-items:center;justify-content:space-between;text-align:left;margin-top:6px');row.dataset.id=p.id;
+            const b=el('button','opt','margin:0;flex:none','Płyń do');b.onclick=()=>hop(p.id);
+            row.append(el('span','','min-width:0'),b);list.append(row);
+          }
+        }
+        all.forEach((p,i)=>list.children[i].firstChild.textContent=p.n+' · masa '+Math.round(p.mass)+' · '+where(p));
+      };
+      onchange=()=>{msg.textContent=status+(ws&&me&&!peers.size?' Na razie nikogo więcej.':'');refresh()};onchange();
+      const own=sheet,iv=setInterval(()=>{if(!own.isConnected)return clearInterval(iv);refresh()},500);
+      const start=code=>{if(addr)set('osciek.serwer',addr.value);join(addr?addr.value:'',code)};
+      quick.onclick=()=>start('auto');
+      go.onclick=()=>{set('osciek.pokoj',room.value);start(room.value)};
       off.onclick=leave;back.onclick=()=>{sheet.remove();sheet=null;onchange=()=>{}};
-      box.append(go,off,msg,back);
+      box.append(go,off,back);
     };
     const btn=el('button','opt','','Razem');btn.id='netbtn';btn.onclick=open;$('ladderbtn').after(btn);
   }
-  return{join,leave,newCode,get socket(){return ws},ghosts:()=>[...peers.values()].filter(alive),get peers(){return peers}};
+  return{join,leave,hop,newCode,get socket(){return ws},ghosts:()=>[...peers.values()].filter(alive),get peers(){return peers}};
 })();
 /* SIEC:end */
 
