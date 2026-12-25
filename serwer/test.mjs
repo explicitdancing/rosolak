@@ -115,6 +115,19 @@ assert.deepEqual(s4.news.map((x) => [x.kind, x.who, x.by]), [['avenged', 1, 2]])
 const n2 = (await gar(pot, { who: A, op: 'death', u: 'ZGON0002', m: 300, killer: { sp: 'krab', r: 1.4 } })).body.nems[0].id;
 const s5 = (await gar(pot, { who: B, op: 'death', u: 'ZGON0003', m: 200, nem: n2 })).body;
 assert.deepEqual([s5.nems.length, s5.nems[0].lvl, s5.nems[0].of], [1, 2, 2]);
+// wspólny licznik żarcia
+assert.deepEqual([s5.fill, s5.goal, s5.boils], [0, 6000, 0]);
+const feed = (who, u, f) => gar(pot, { who, op: 'feed', u, f });
+assert.equal((await feed(A, 'ZARCIE01', 1e9)).body.fill, 1000, 'porcja przycięta');
+assert.equal((await feed(A, 'ZARCIE01', 1000)).body.fill, 1000, 'powtórka nie tuczy');
+assert.equal((await feed(B, 'ZARCIE02', -50)).body.fill, 1000, 'ujemnej nie ma');
+for (let i = 0; i < 4; i++) await feed(B, `PORCJA0${i}`, 1000);
+assert.equal((await feed(A, 'ZARCIE03', 900)).body.fill, 5900);
+const full1 = (await feed(B, 'ZARCIE04', 250)).body;
+assert.deepEqual([full1.fill, full1.boils], [150, 1], 'pełny gar kipi, nadmiar zostaje');
+assert.deepEqual(full1.news.at(-1) && [full1.news.at(-1).kind, full1.news.at(-1).who], ['pot', 2]);
+assert.equal((await gar(pot, { who: A, op: 'feed', f: 5 })).status, 400, 'bez id nie ma dokarmiania');
+
 // stałe imię na żywo
 const named = await open(pot);
 named.send({ t: 'join', v: 2, who: A });

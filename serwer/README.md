@@ -2,7 +2,7 @@
 
 Cloudflare Worker + Durable Objects (SQLite, WebSocket Hibernation). Jeden pokój = jeden obiekt.
 Na żywo przekazuje tylko stan graczy; jedzenie i potwory każdy telefon liczy sam. Zapisuje jedynie
-„gar paczki” prywatnego pokoju (`src/gar.ts`): ości, nemezis i wieści, same liczby.
+„gar paczki” prywatnego pokoju (`src/gar.ts`): ości, nemezis, wieści i wspólny licznik żarcia, same liczby.
 `/` to gra w przeglądarce (kopia `../index.html` z chwili wdrożenia), `/ws?room=KOD` to WebSocket.
 Protokół dla klientów (dowolny silnik): [PROTOCOL.md](PROTOCOL.md).
 

@@ -6,15 +6,19 @@ export const MAX_PLAYERS_EVER = 14; // tyle jest imion w liście po stronie gry
 const BONES = 30;
 const NEWS = 40;
 const SEEN = 100;
+/** Ile kęsów (drobina = 1, stwór = 5) trzeba, żeby gar zakipiał. Gra czyta to z odpowiedzi, więc da się stroić bez nowej apki. */
+export const POT_GOAL = 6000;
+/** Najwięcej kęsów w jednym zgłoszeniu. */
+export const FEED_MAX = 1000;
 const SLOTS = ['head', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'tail'];
 
 export type Equipment = Record<string, { type: string; tier: number }>;
 interface Member { t: string; id: number; k: number }
 interface Bones { id: number; by: number; m: number; d: number; eq: Equipment }
 interface Nemesis { id: number; of: number; sp: string; hue: number; r: number; lvl: number; eq: Equipment }
-/** kind: death | boil | ate | avenged; who: kogo dotyczy, by: kto to zrobił */
+/** kind: death | boil | ate | avenged | pot (wspólny gar zakipiał); who: kogo dotyczy, by: kto to zrobił */
 interface News { n: number; kind: string; who: number; by: number }
-export interface Pot { seq: number; members: Member[]; bones: Bones[]; nems: Nemesis[]; news: News[]; seen: string[] }
+export interface Pot { seq: number; members: Member[]; bones: Bones[]; nems: Nemesis[]; news: News[]; seen: string[]; fill?: number; boils?: number; fed?: Record<number, string> }
 
 export const emptyPot = (): Pot => ({ seq: 0, members: [], bones: [], nems: [], news: [], seen: [] });
 
@@ -52,15 +56,26 @@ export function apply(pot: Pot, msg: Record<string, unknown>): { status: number;
 
   const op = msg.op;
   const uid = typeof msg.u === 'string' && /^[A-Z0-9]{8,16}$/.test(msg.u) ? `${me.id}:${msg.u}` : '';
-  if (op === 'death' || op === 'boil' || op === 'avenge') {
+  if (op === 'death' || op === 'boil' || op === 'avenge' || op === 'feed') {
     if (!uid) return bad(400, 'u');
-    if (!pot.seen.includes(uid)) {
-      pot.seen = [...pot.seen, uid].slice(-SEEN);
+    // dokarmień jest dużo, więc nie wypychają z `seen` śmierci i pomst: gra ma w drodze jedno naraz,
+    // wystarczy pamiętać ostatnie każdego gracza
+    const repeat = op === 'feed' ? pot.fed?.[me.id] === uid : pot.seen.includes(uid);
+    if (!repeat) {
+      if (op === 'feed') pot.fed = { ...pot.fed, [me.id]: uid };
+      else pot.seen = [...pot.seen, uid].slice(-SEEN);
       dirty = true;
       const news = (kind: string, whom: number, by: number) => {
         pot.news = [...pot.news, { n: ++pot.seq, kind, who: whom, by }].slice(-NEWS);
       };
-      if (op === 'avenge') {
+      if (op === 'feed') {
+        const fill = (pot.fill ?? 0) + Math.round(num(msg.f, 0, FEED_MAX));
+        if (fill >= POT_GOAL) {
+          pot.boils = (pot.boils ?? 0) + 1;
+          news('pot', me.id, me.id);
+        }
+        pot.fill = fill % POT_GOAL;
+      } else if (op === 'avenge') {
         const at = pot.nems.findIndex((x) => x.id === msg.nem);
         const nem = pot.nems[at];
         if (nem && nem.of !== me.id) {
@@ -109,6 +124,9 @@ export function apply(pot: Pot, msg: Record<string, unknown>): { status: number;
       bones: pot.bones,
       nems: pot.nems,
       news: pot.news.filter((x) => x.n > since),
+      fill: pot.fill ?? 0,
+      goal: POT_GOAL,
+      boils: pot.boils ?? 0,
     },
   };
 }
