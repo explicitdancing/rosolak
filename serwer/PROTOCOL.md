@@ -68,15 +68,21 @@ Pamięć prywatnego pokoju, działa bez WebSocketa. Tylko kod 10-znakowy (nie `P
 | pole | |
 |---|---|
 | `who` | token gracza, 16 znaków z alfabetu kodu, losowany raz i trzymany na telefonie; nie wraca w odpowiedzi |
-| `op` | `sync` (odczyt), `death`, `boil` (wykipienie), `avenge` |
+| `op` | `sync` (odczyt), `death`, `boil` (wykipienie), `avenge`, `feed` (dokarmienie wspólnego gara) |
 | `u` | id zdarzenia (8–16 znaków `A-Z0-9`), przy każdym `op` poza `sync`; powtórka nic nie zmienia |
 | `since` | ostatnie widziane `seq`; `news` zawiera tylko nowsze |
 | `m`, `d`, `eq` | `death`/`boil`: masa, głębokość 0–9, części |
 | `killer` | `death`: `{"sp":"krab","hue":30,"r":1.4,"eq":{…}}`, `r` = masa zabójcy / masa ofiary (1–2,5) |
+| `f` | `feed`: kęsy od ostatniego zgłoszenia (drobina = 1, stwór = 5), do 1000 |
 | `nem` | `avenge`: id pokonanego nemezis; `death`: id nemezis, który zabił (awansuje) |
 
 Odpowiedź: `{"you","seq","players":[{"id","k"}],"bones":[{"id","by","m","d","eq"}],"nems":[{"id","of","sp","hue","r","lvl","eq"}],"news":[{"n","kind","who","by"}]}`.
-`news.kind`: `death`, `boil`, `ate` (`by` = id nemezis), `avenged` (`who` pomszczony, `by` mściciel).
+`news.kind`: `death`, `boil`, `ate` (`by` = id nemezis), `avenged` (`who` pomszczony, `by` mściciel), `pot`
+(wspólny gar zakipiał, `who` dorzucił ostatni kęs).
+
+Każda odpowiedź niesie też `fill`, `goal` i `boils`: ile jest w garze, ile trzeba i ile razy już zakipiał.
+Nadmiar przechodzi do następnego garu. Klient liczy swoje: gdy `boils` urosło od ostatnio widzianego, odpala
+u siebie kipienie (raz, choćby przegapił kilka).
 Limity: 30 ości, 40 wieści, 14 graczy na gar, 60 zapytań na minutę na gar. 400 złe dane, 403 pełny gar, 413 za duże, 429 za często.
 
 `join` przyjmuje też `who`: gracz znany w garze dostaje zawsze to samo imię, o ile jest wolne.
