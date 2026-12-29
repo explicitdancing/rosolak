@@ -38,6 +38,7 @@ Zbyszek, Grażka, Bogdan, Halina, Mietek, Jadzia, Zenek, Wiesia, Janusz, Krysia,
 | `{"t":"join","v":2,"eq":{…}}` | raz, po otwarciu |
 | `{"t":"s","x":0,"y":0,"a":0,"m":8,"dead":0}` | do 10/s; bez zmian 1/s. `dead`=1 też w pauzie i menu |
 | `{"t":"eq","eq":{…}}` | po zmianie części |
+| `{"t":"drab","l":[[imię,gatunek,charakter,poziom,blizny,barwa,flagi],…]}` | wspólna drabina; serwer przyjmuje ją tylko od gracza z najniższym `id` w pokoju |
 | `{"t":"hit","to":id}` | moja głowa dotknęła ciała gracza `id` (nie częściej niż co 900 ms) |
 | `{"t":"got","to":id,"g":masa}` | po `hit` od `id`: oddaję mu tyle masy |
 | `{"t":"ko","to":id}` | po `hit` od `id`: ten cios mnie zabił |
@@ -48,6 +49,7 @@ Zbyszek, Grażka, Bogdan, Halina, Mietek, Jadzia, Zenek, Wiesia, Janusz, Krysia,
 | `{"t":"welcome","id":1,"k":5,"peers":[{"id","k","eq"}]}` | jesteś w pokoju |
 | `{"t":"join","id","k","eq"}` / `{"t":"left","id"}` | ktoś wszedł / wyszedł |
 | `{"t":"s","id","x","y","a","m","dead"}`, `{"t":"eq","id","eq"}` | stan innych |
+| `{"t":"drab","id","l"}` | drabina najstarszego w pokoju (same liczby, do 6 wpisów po 7) |
 | `{"t":"hit","id"}` | dostajesz cios od `id`; stratę liczysz sam |
 | `{"t":"got","id","g"}`, `{"t":"ko","id"}` | odpowiedź ofiary na twój cios (`g` przycięte przez serwer) |
 

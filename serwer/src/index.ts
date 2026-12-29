@@ -1,7 +1,7 @@
 // Serwer „Razem w zupie”. Jeden pokój = jeden Durable Object, który tylko przekazuje stan graczy:
 // jedzenie i potwory liczy każdy telefon sam. Żadnych danych osobowych i żadnego wolnego tekstu.
 import { DurableObject } from 'cloudflare:workers';
-import { MAX_BODY, TOKEN, apply, emptyPot, equipment, num, type Equipment, type Pot } from './gar';
+import { MAX_BODY, TOKEN, apply, emptyPot, equipment, ladder, num, type Equipment, type Pot } from './gar';
 
 interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -99,6 +99,9 @@ export class Room extends DurableObject<Env> {
       me.eq = equipment(msg.eq);
       ws.serializeAttachment(me);
       this.others(ws, { t: 'eq', id: me.id, eq: me.eq });
+    } else if (msg.t === 'drab') {
+      // wspólna drabina: tylko od tego, kto siedzi w pokoju najdłużej
+      if (this.joined(ws).every(([, p]) => p.id > me.id)) this.others(ws, { t: 'drab', id: me.id, l: ladder(msg.l) });
     } else if (msg.t === 'hit' || msg.t === 'got' || msg.t === 'ko') {
       this.fight(ws, me, state, msg);
     }

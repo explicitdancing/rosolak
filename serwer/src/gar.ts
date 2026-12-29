@@ -37,6 +37,14 @@ export function equipment(raw: unknown): Equipment {
   return out;
 }
 
+/** Drabina Gara do pokazania innym: do 6 wpisów po 7 liczb (imię to numer w puli gry, żadnego tekstu). */
+export function ladder(raw: unknown): number[][] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 6)
+    .filter((e): e is unknown[] => Array.isArray(e) && e.length === 7)
+    .map((e) => e.map((v) => Math.round(num(v, 0, 999))));
+}
+
 const species = (v: unknown): string => (typeof v === 'string' && /^[a-z_]{0,16}$/.test(v) ? v : '');
 
 /** Zmienia `pot` w miejscu. `dirty`: trzeba zapisać. */

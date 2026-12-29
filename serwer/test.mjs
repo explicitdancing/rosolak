@@ -39,6 +39,14 @@ b.send({ t: 'got', to: a.me.id, g: 50 });
 await wait(200);
 assert.equal(a.got.length, 0, 'łup bez trafienia odrzucony');
 
+// wspólna drabina: tylko od najstarszego, same liczby
+a.send({ t: 'drab', l: [[3, 0, 1, 5, 2, 30, 1], ['x'], [1, 'tekst', 1, 1, 1, 1, 1e9]] });
+const drab = await b.next();
+assert.deepEqual([drab.t, drab.id, drab.l], ['drab', a.me.id, [[3, 0, 1, 5, 2, 30, 1], [1, 0, 1, 1, 1, 1, 999]]]);
+b.send({ t: 'drab', l: [[3, 0, 1, 5, 2, 30, 1]] });
+await wait(200);
+assert.equal(a.got.length, 0, 'drabina od młodszego odrzucona');
+
 a.send({ t: 'hit', to: b.me.id });
 a.send({ t: 'hit', to: b.me.id });
 assert.equal((await b.next()).t, 'hit');
